@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kaksoispumpun Pokayoke-säätö- ja vianhakusimulaattori</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #1e293b;
+    --panel-dark: #0f172a;
+    --panel-light: #334155;
+    --border: #475569;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: #020617;
+    border-bottom: 1px solid var(--border);
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  header h1 {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+  header p { font-size: 0.78rem; color: var(--muted); }
+
+  .tabs { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .tab-btn {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.48rem 0.85rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    transition: 0.15s;
+  }
+  .tab-btn:hover { background: var(--panel-light); }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #020617;
+    border-color: var(--accent);
+  }
+
+  .main-layout {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 1rem;
+    padding: 1rem;
+    flex: 1;
+  }
+  @media (max-width: 1080px) {
+    .main-layout { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.95rem;
+    margin-bottom: 0.95rem;
+  }
+  .card h2 {
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    margin-bottom: 0.65rem;
+    border-bottom: 1px solid var(--panel-light);
+    padding-bottom: 0.35rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card h3 { font-size: 0.86rem; color: #e2e8f0; margin: 0.55rem 0 0.3rem; }
+
+  .screw-box {
+    background: var(--panel-dark);
+    border: 1px solid var(--panel-light);
+    border-radius: 6px;
+    padding: 0.55rem 0.65rem;
+    margin-bottom: 0.55rem;
+    position: relative;
+    transition: 0.2s;
+  }
+  .screw-box.locked {
+    opacity: 0.55;
+    border-color: #334155;
+  }
+  .screw-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.8rem;
+    margin-bottom: 0.2rem;
+  }
+  .screw-val { font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .lock-tag {
+    font-size: 0.7rem;
+    background: #334155;
+    color: #fde68a;
+    padding: 0.1rem 0.4rem;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .lock-tag.open { background: rgba(34,197,94,0.2); color: #86efac; }
+
+  input[type="range"] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+  input[type="range"]:disabled { cursor: not-allowed; }
+
+  .btn {
+    background: var(--panel-light);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.42rem 0.7rem;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    transition: 0.15s;
+  }
+  .btn:hover { background: #475569; }
+  .btn-primary { background: var(--accent); color: #020617; border-color: var(--accent); }
+  .btn-primary:hover { background: #7dd3fc; }
+  .btn-ok { background: var(--ok); color: #020617; border-color: var(--ok); }
+  .btn-warn { background: var(--warn); color: #020617; border-color: var(--warn); }
+  .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+  .gauge-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.45rem;
+    margin-top: 0.45rem;
+  }
+  .gauge-box {
+    background: var(--panel-dark);
+    border: 1px solid var(--panel-light);
+    border-radius: 6px;
+    padding: 0.45rem;
+    text-align: center;
+  }
+  .gauge-label { font-size: 0.7rem; color: var(--muted); }
+  .gauge-val { font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 0.1rem; }
+
+  .status-banner {
+    margin-top: 0.6rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    background: var(--panel-dark);
+    border-left: 4px solid var(--accent);
+  }
+  .status-banner.warn { border-left-color: var(--warn); color: #fde68a; }
+  .status-banner.danger { border-left-color: var(--danger); color: #fecaca; }
+  .status-banner.ok { border-left-color: var(--ok); color: #bbf7d0; }
+
+  .view-section { display: none; }
+  .view-section.active { display: block; }
+
+  /* Pokayoke-vaiheet ja mittaripakki */
+  .pokayoke-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 1rem;
+  }
+  @media (max-width: 960px) {
+    .pokayoke-grid { grid-template-columns: 1fr; }
+  }
+
+  .step-card {
+    background: var(--panel-dark);
+    border: 1px solid var(--panel-light);
+    border-radius: 6px;
+    padding: 0.65rem 0.8rem;
+    margin-bottom: 0.55rem;
+    border-left: 4px solid var(--border);
+  }
+  .step-card.active-step { border-left-color: var(--accent); background: #131f38; }
+  .step-card.done-step { border-left-color: var(--ok); }
+  .step-card.blocked-step { opacity: 0.55; }
+
+  .port-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+    margin: 0.5rem 0;
+  }
+  .port-btn {
+    background: var(--panel-dark);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.5rem;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    font-size: 0.78rem;
+  }
+  .port-btn:hover { border-color: var(--accent); }
+  .port-btn.selected-port { border-color: var(--accent); background: #172554; }
+
+  .meter-bar {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.6rem;
+  }
+  .meter-chip {
+    background: var(--panel-dark);
+    border: 1px solid var(--border);
+    padding: 0.4rem 0.65rem;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .meter-chip.active-meter {
+    background: var(--warn);
+    color: #020617;
+    border-color: var(--warn);
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin: 0.45rem 0; }
+  th, td { border: 1px solid var(--panel-light); padding: 0.4rem 0.55rem; text-align: left; }
+  th { background: var(--panel-dark); color: var(--accent); }
+
+  .svg-wrapper {
+    background: #f8fafc;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 0.4rem;
+    overflow: hidden;
+  }
+  .svg-dark-wrapper {
+    background: #0b1120;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.5rem;
+    overflow: hidden;
+  }
+
+  .diagram-grid {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  @media (max-width: 1240px) { .diagram-grid { grid-template-columns: 1fr; } }
+
+  .bench-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 1rem;
+  }
+  @media (max-width: 1050px) { .bench-grid { grid-template-columns: 1fr; } }
+
+  canvas {
+    width: 100%;
+    height: auto;
+    background: #fdfbf7;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    display: block;
+    margin-bottom: 0.65rem;
+  }
+
+  .boom-stage {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 1rem;
+    align-items: start;
+  }
+  @media (max-width: 850px) { .boom-stage { grid-template-columns: 1fr; } }
+  .stopwatch-box {
+    background: var(--panel-dark);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem;
+    text-align: center;
+  }
+  .stopwatch-time {
+    font-size: 2.1rem;
+    font-weight: 800;
+    font-family: monospace;
+    color: var(--accent);
+    margin: 0.35rem 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Kaksoispumpun Pokayoke-säätö- ja vianhakusimulaattori</h1>
+    <p>Negatiivisen virtauksen ohjaus (NFC) • Vakiotehosäätö • EPPR-tehonvaihtoventtiili (Psv) • Virheenestetty työjärjestys</p>
+  </div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-pokayoke', this)">1. Pokayoke-säätö &amp; Vianhaku</button>
+    <button class="tab-btn" onclick="switchTab('tab-field', this)">2. Kenttämittaus (Nostopuomi)</button>
+    <button class="tab-btn" onclick="switchTab('tab-diagram', this)">3. ISO-kaavio &amp; Mekaniikka</button>
+    <button class="tab-btn" onclick="switchTab('tab-bench', this)">4. Pumppupenkki (P–Q / Pi–Q / EPPR)</button>
+  </div>
+</header>
+
+<div class="main-layout">
+  <!-- VASEN SIVUPALKKI: FYSISET SÄÄTÖRUUVIT (POKAYOKE-LUKITUKSELLA) JA MITTARIT -->
+  <aside>
+    <div class="card">
+      <h2>
+        <span>Pumpun säätöruuvit</span>
+        <button class="btn" style="padding:0.2rem 0.5rem; font-size:0.72rem;" id="btn-pokayoke-mode" onclick="togglePokayokeLock()">Pokayoke-lukitus: PÄÄLLÄ</button>
+      </h2>
+      <p style="font-size:0.74rem; color:var(--muted); margin-bottom:0.55rem;">
+        Pokayoke-tilassa säätöruuvit avautuvat vain oikeassa huoltojärjestyksessä edellisen mittauksen hyväksymisen jälkeen.
+      </p>
+
+      <!-- Ruuvi 1: Esiohjauspaineen varoventtiili A3 -->
+      <div class="screw-box" id="box-pilot-screw">
+        <div class="screw-header">
+          <span>1. Esiohjauspaineen säätöruuvi (A3 / a3)</span>
+          <span class="screw-val" id="val-pilot-set">40 bar</span>
+        </div>
+        <input type="range" id="ctrl-pilot-set" min="20" max="50" value="40" step="1" oninput="updateSim()">
+        <div style="display:flex; justify-content:space-between; font-size:0.71rem; color:var(--muted);">
+          <span>Ohjearvo: 40 bar</span>
+          <span class="lock-tag open" id="tag-pilot">Avoin</span>
+        </div>
+      </div>
+
+      <!-- Ruuvi 2: Maksimi- ja minimitilavuusvirta -->
+      <div class="screw-box locked" id="box-flow-limits">
+        <div class="screw-header">
+          <span>2a. Maksimituoton rajoitinruuvi (Qmax)</span>
+          <span class="screw-val" id="val-qmax">216 l/min</span>
+        </div>
+        <input type="range" id="ctrl-qmax" min="180" max="240" value="216" step="2" disabled oninput="updateSim()">
+
+        <div class="screw-header" style="margin-top:0.35rem;">
+          <span>2b. Minimituoton rajoitinruuvi (Qmin)</span>
+          <span class="screw-val" id="val-qmin">40 l/min</span>
+        </div>
+        <input type="range" id="ctrl-qmin" min="20" max="70" value="40" step="2" disabled oninput="updateSim()">
+        <div style="display:flex; justify-content:space-between; font-size:0.71rem; color:var(--muted);">
+          <span>Ohjearvot: 216 / 40 l/min</span>
+          <span class="lock-tag" id="tag-limits">Lukittu (Vaihe 4)</span>
+        </div>
+      </div>
+
+      <!-- Ruuvi 3: Negatiivisen virtauksen säätöruuvi (NFC) -->
+      <div class="screw-box locked" id="box-nfc-screw">
+        <div class="screw-header">
+          <span>3. Negatiivivirtauksen säätöruuvi (Pi–Q)</span>
+          <span class="screw-val" id="val-nfc-shift">10,0 bar</span>
+        </div>
+        <input type="range" id="ctrl-nfc-shift" min="5" max="20" value="10" step="0.5" disabled oninput="updateSim()">
+        <div style="display:flex; justify-content:space-between; font-size:0.71rem; color:var(--muted);">
+          <span>Taitepiste Pi: 10,0 bar</span>
+          <span class="lock-tag" id="tag-nfc">Lukittu (Vaihe 4)</span>
+        </div>
+      </div>
+
+      <!-- Ruuvi 4: Vakiotehosäädön ulompi ja sisempi ruuvi -->
+      <div class="screw-box locked" id="box-power-screws">
+        <div class="screw-header">
+          <span>4a. Vakioteho – Ulompi säätöruuvi (Taitepiste)</span>
+          <span class="screw-val" id="val-outer">121 bar</span>
+        </div>
+        <input type="range" id="ctrl-outer" min="90" max="170" value="121" step="1" disabled oninput="updateSim()">
+
+        <div class="screw-header" style="margin-top:0.35rem;">
+          <span>4b. Vakioteho – Sisempi säätöruuvi (Taso)</span>
+          <span class="screw-val" id="val-inner">100 %</span>
+        </div>
+        <input type="range" id="ctrl-inner" min="65" max="130" value="100" step="1" disabled oninput="updateSim()">
+        <div style="display:flex; justify-content:space-between; font-size:0.71rem; color:var(--muted);">
+          <span>Ohjearvo: 121 bar / 100 %</span>
+          <span class="lock-tag" id="tag-power">Lukittu (Vaihe 5)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- KÄYTTÖTILAT JA ELÄVÄT MITTARIT -->
+    <div class="card">
+      <h2>Käyttötila ja järjestelmäarvot</h2>
+      <div style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.55rem;">
+        <button class="btn btn-primary" id="mode-power" onclick="setWorkMode('power')">Power Mode (150 mA)</button>
+        <button class="btn" id="mode-std" onclick="setWorkMode('std')">Standard (400 mA)</button>
+        <button class="btn" id="mode-idle" onclick="setWorkMode('idle')">Low Idle (600 mA)</button>
+      </div>
+
+      <div class="screw-box" style="margin-bottom:0.45rem;">
+        <div class="screw-header">
+          <span>Kaivuvivun ohjaus (NFC Pi1 / Pi2)</span>
+          <span class="screw-val" id="val-lever">100 %</span>
+        </div>
+        <input type="range" id="ctrl-lever" min="0" max="100" value="100" step="5" oninput="updateSim()">
+      </div>
+
+      <div class="screw-box" style="margin-bottom:0.45rem;">
+        <div class="screw-header">
+          <span>Viereisen pumpun kuorma (Ristikkäisohjaus B)</span>
+          <span class="screw-val" id="val-cross">0 bar</span>
+        </div>
+        <input type="range" id="ctrl-cross" min="0" max="320" value="0" step="10" oninput="updateSim()">
+      </div>
+
+      <div class="gauge-grid">
+        <div class="gauge-box">
+          <div class="gauge-label">Työpaine (a1 / a2)</div>
+          <div class="gauge-val" id="g-p">150 bar</div>
+        </div>
+        <div class="gauge-box">
+          <div class="gauge-label">Tilavuusvirta (Q)</div>
+          <div class="gauge-val" id="g-q">194 l/min</div>
+        </div>
+        <div class="gauge-box">
+          <div class="gauge-label">EPPR-virta / Paine (a4)</div>
+          <div class="gauge-val" id="g-eppr" style="color:#fb923c;">150 mA / 1 bar</div>
+        </div>
+        <div class="gauge-box">
+          <div class="gauge-label">Moottori (M) / Kulma</div>
+          <div class="gauge-val" id="g-rpm">1900 rpm / 90%</div>
+        </div>
+      </div>
+
+      <div id="sys-banner" class="status-banner ok">
+        Valitse vianhakutehtävä tai suorita perussäätö Pokayoke-vaiheiden mukaisesti.
+      </div>
+    </div>
+  </aside>
+
+  <!-- OIKEA PÄÄALUE: 4 VÄLILEHTEÄ -->
+  <main>
+    <!-- VÄLILEHTI 1: POKAYOKE-SÄÄTÖ JA VIANHAKU -->
+    <section id="tab-pokayoke" class="view-section active">
+      <div class="card">
+        <h2>Pokayoke-proseduuri: Vianhaku ja perussäätö (Virheenestologiikka)</h2>
+        <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+          <button class="btn btn-primary" onclick="loadCase(0)">Perussäätö (Tehtaan asennusarvot)</button>
+          <button class="btn" onclick="loadCase(1)">Vika 1: Moottori sakkaa kuormassa</button>
+          <button class="btn" onclick="loadCase(2)">Vika 2: Kaikki liikkeet hitaita</button>
+          <button class="btn" onclick="loadCase(3)">Vika 3: Öljy kuumenee tyhjäkäynnillä</button>
+          <button class="btn" onclick="loadCase(4)">Vika 4: Laiska keskipaineilla</button>
+          <button class="btn" onclick="loadCase(5)">Vika 5: Ristikkäisteho ei rajoita</button>
+        </div>
+
+        <div id="case-description" class="status-banner" style="margin-bottom:0.85rem; margin-top:0;">
+          <strong>Tehtävä:</strong> Suorita kaksoispumpun perussäätö noudattaen 5-portaista Pokayoke-työjärjestystä. Väärä mittari tai väärä järjestys pysäyttää toimenpiteen.
+        </div>
+
+        <div class="pokayoke-grid">
+          <!-- VASEN: 5-PORTAINEN POKAYOKE-TYÖJÄRJESTYS -->
+          <div>
+            <h3>Lukittu huoltojärjestys (Etene vaihe kerrallaan)</h3>
+
+            <div class="step-card active-step" id="step-1">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>Vaihe 1: Käyttöolosuhteiden varmistus (Pokayoke-esiehto)</strong>
+                <span id="st-1-badge" style="font-size:0.75rem; color:var(--warn);">Kesken</span>
+              </div>
+              <p style="font-size:0.78rem; color:var(--muted); margin:0.25rem 0;">
+                Hydrauliöljyn on oltava 50 ± 5 °C ja polttomoottorin nimelliskierroksilla (1900 rpm) ennen mittauksia.
+              </p>
+              <div style="display:flex; gap:0.4rem; align-items:center; flex-wrap:wrap;">
+                <span style="font-size:0.78rem;">Öljy: <strong id="pk-temp">25 °C</strong> | Kierrokset: <strong id="pk-rpm">1200 rpm</strong></span>
+                <button class="btn btn-warn" onclick="prepareConditions()">Lämmitä öljy &amp; aseta 1900 rpm</button>
+              </div>
+            </div>
+
+            <div class="step-card blocked-step" id="step-2">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>Vaihe 2: Esiohjauspaineen tarkastus (Mittauspiste a3)</strong>
+                <span id="st-2-badge" style="font-size:0.75rem; color:var(--muted);">Lukittu</span>
+              </div>
+              <p style="font-size:0.78rem; color:var(--muted); margin:0.25rem 0;">
+                Kytke <strong>60 bar mittari</strong> nippaan <strong>a3</strong> ja varmista 40 bar esiohjauspaine. (400 bar mittarin tarkkuus ei riitä!)
+              </p>
+              <button class="btn" id="btn-verify-step2" disabled onclick="verifyStep2()">Kuittaa esiohjauspaine (40 bar)</button>
+            </div>
+
+            <div class="step-card blocked-step" id="step-3">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>Vaihe 3: EPPR-venttiilin tarkastus (Psv mA &amp; nippa a4)</strong>
+                <span id="st-3-badge" style="font-size:0.75rem; color:var(--muted);">Lukittu</span>
+              </div>
+              <p style="font-size:0.78rem; color:var(--muted); margin:0.25rem 0;">
+                Mittaa virtapihdillä Psv-kelan ohjausvirta ja 60 bar mittarilla toisiopaine nipasta <strong>a4</strong> (Power: 150 mA / 1 bar, Std: 400 mA / 16 bar).
+              </p>
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <button class="btn" id="btn-repair-eppr" style="display:none;" onclick="repairEpprHarness()">Korjaa katkennut Psv-johdin</button>
+                <button class="btn" id="btn-verify-step3" disabled onclick="verifyStep3()">Kuittaa EPPR-toiminta</button>
+              </div>
+            </div>
+
+            <div class="step-card blocked-step" id="step-4">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>Vaihe 4: Tilavuusvirta- ja NFC-säätö (Qmax, Qmin, Pi–Q)</strong>
+                <span id="st-4-badge" style="font-size:0.75rem; color:var(--muted);">Lukittu</span>
+              </div>
+              <p style="font-size:0.78rem; color:var(--muted); margin:0.25rem 0;">
+                Tarkasta negatiivipaine (<strong>Pi1/Pi2</strong>, 60 bar mittari) ja säädä ruuvit 2a, 2b sekä 3 ohjearvoihin (216 / 40 l/min, taitepiste 10,0 bar).
+              </p>
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <button class="btn" id="btn-clean-nfc" style="display:none;" onclick="cleanNfcOrifice()">Puhdista tukkeutunut NFC-kuristin</button>
+                <button class="btn" id="btn-verify-step4" disabled onclick="verifyStep4()">Kuittaa Qmax/Qmin &amp; NFC</button>
+              </div>
+            </div>
+
+            <div class="step-card blocked-step" id="step-5">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>Vaihe 5: Vakiotehosäädön kaksoisruuvi &amp; kuormitustesti</strong>
+                <span id="st-5-badge" style="font-size:0.75rem; color:var(--muted);">Lukittu</span>
+              </div>
+              <p style="font-size:0.78rem; color:var(--muted); margin:0.25rem 0;">
+                Kytke <strong>400 bar mittari</strong> linjaan <strong>a1/a2</strong>, säädä ulompi (121 bar) ja sisempi (100 %) ruuvi ja varmista ristikkäisohjaus.
+              </p>
+              <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+                <button class="btn" id="btn-clean-cross" style="display:none;" onclick="cleanCrossSpool()">Herkistä jumittunut kompensointikara</button>
+                <button class="btn btn-ok" id="btn-verify-step5" disabled onclick="verifyStep5()">Suorita lopputarkastus</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- OIKEA: MITTARIPAKKI JA MITTAUSNIPAT -->
+          <div>
+            <h3>1. Valitse mittaväline (Pokayoke-painealuevalvonta)</h3>
+            <div class="meter-bar">
+              <div class="meter-chip active-meter" id="m-none" onclick="selectMeter('none')">Ei mittaria</div>
+              <div class="meter-chip" id="m-60" onclick="selectMeter('60')">Painemittari 0–60 bar</div>
+              <div class="meter-chip" id="m-400" onclick="selectMeter('400')">Painemittari 0–400 bar</div>
+              <div class="meter-chip" id="m-ma" onclick="selectMeter('ma')">Virtapihti (0–1000 mA)</div>
+            </div>
+
+            <h3>2. Kytke mittauspisteeseen (Pumpun liitännät)</h3>
+            <div class="port-grid">
+              <button class="port-btn" id="port-a1" onclick="connectPort('a1')">
+                <strong>Nippa a1</strong><br><span style="color:var(--muted);">Etupumpun työpaine</span>
+              </button>
+              <button class="port-btn" id="port-a2" onclick="connectPort('a2')">
+                <strong>Nippa a2</strong><br><span style="color:var(--muted);">Takapumpun työpaine</span>
+              </button>
+              <button class="port-btn" id="port-a3" onclick="connectPort('a3')">
+                <strong>Nippa a3</strong><br><span style="color:var(--muted);">Esiohjauspaine (A3)</span>
+              </button>
+              <button class="port-btn" id="port-a4" onclick="connectPort('a4')">
+                <strong>Nippa a4</strong><br><span style="color:var(--muted);">EPPR-toisiopaine</span>
+              </button>
+              <button class="port-btn" id="port-pi2" onclick="connectPort('pi2')">
+                <strong>Nippa Pi1 / Pi2</strong><br><span style="color:var(--muted);">Negatiiviohjaus (NFC)</span>
+              </button>
+              <button class="port-btn" id="port-psv" onclick="connectPort('psv')">
+                <strong>Liitin Psv</strong><br><span style="color:var(--muted);">EPPR-kelan ohjausvirta</span>
+              </button>
+            </div>
+
+            <div style="background:var(--panel-dark); border:2px solid var(--border); border-radius:8px; padding:0.9rem; margin-top:0.65rem; text-align:center;">
+              <div style="font-size:0.75rem; color:var(--muted); text-transform:uppercase;">Kytketyn mittarin lukema</div>
+              <div id="meter-reading" style="font-size:2rem; font-weight:800; color:var(--accent); font-family:monospace; margin:0.3rem 0;">---</div>
+              <div id="meter-feedback" style="font-size:0.8rem; color:#cbd5e1;">Valitse mittari ja kytke se mittausnippaan.</div>
+            </div>
+
+            <div id="pokayoke-alert" class="status-banner" style="margin-top:0.65rem;">
+              Pokayoke-valvonta aktiivinen: Väärä mittarin painealue tai väärä työjärjestys estetään automaattisesti.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VÄLILEHTI 2: KENTTÄMITTAUS (NOSTOPUOMI) -->
+    <section id="tab-field" class="view-section">
+      <div class="card">
+        <h2>Kenttähuollon tarkastus: Nostopuomin liikeaika ja paineet</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Tarkastuskohde</th>
+              <th>Mittausehto</th>
+              <th>Tehtaan asennusarvo</th>
+              <th>Tila</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Hydrauliöljyn lämpötila</td>
+              <td>Käyttölämpötila ennen mittausta</td>
+              <td>45 – 55 °C</td>
+              <td id="chk-temp" style="color:var(--warn); font-weight:700;">50 °C (OK)</td>
+            </tr>
+            <tr>
+              <td>Polttomoottorin kierrosluku</td>
+              <td>Täysi työkierrosasetus</td>
+              <td>1900 rpm</td>
+              <td id="chk-rpm" style="color:var(--ok); font-weight:700;">1900 rpm (OK)</td>
+            </tr>
+            <tr>
+              <td>Nostopuomin nostoaika</td>
+              <td>Kauha maasta ylärajaan (kuormituspaine ~150 bar)</td>
+              <td><strong>3,60 – 3,90 s</strong></td>
+              <td id="chk-boom" style="color:var(--muted);">Ei mitattu</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="boom-stage" style="margin-top:0.8rem;">
+          <div class="svg-dark-wrapper">
+            <svg id="boom-svg" viewBox="0 0 460 260" width="100%">
+              <rect x="0" y="222" width="460" height="38" fill="#1e293b"/>
+              <line x1="0" y1="222" x2="460" y2="222" stroke="#64748b" stroke-width="2"/>
+              <rect x="35" y="195" width="110" height="24" rx="8" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+              <circle cx="52" cy="207" r="8" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+              <circle cx="128" cy="207" r="8" fill="#0f172a" stroke="#94a3b8" stroke-width="2"/>
+              <rect x="45" y="145" width="90" height="48" rx="4" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+              <rect x="92" y="152" width="36" height="26" rx="2" fill="#0ea5e9" fill-opacity="0.3" stroke="#38bdf8"/>
+              <g id="boom-group" transform="rotate(18, 125, 165)">
+                <path d="M 125 165 L 270 105 L 385 158 L 378 172 L 268 124 L 125 182 Z" fill="#eab308" stroke="#fef08a" stroke-width="1.5"/>
+                <path d="M 382 165 L 415 188 L 395 208 L 372 190 Z" fill="#64748b" stroke="#cbd5e1" stroke-width="1.5"/>
+              </g>
+              <line x1="138" y1="186" x2="205" y2="155" stroke="#94a3b8" stroke-width="11" stroke-linecap="round"/>
+              <line id="cyl-rod" x1="180" y1="166" x2="242" y2="137" stroke="#e2e8f0" stroke-width="5" stroke-linecap="round"/>
+              <text x="14" y="24" fill="#94a3b8" font-size="12">Nostosylinterin isku: <tspan id="boom-pct" fill="#38bdf8" font-weight="bold">0 %</tspan></text>
+            </svg>
+            <div style="display:flex; gap:0.5rem; justify-content:center; margin-top:0.5rem;">
+              <button class="btn btn-primary" onclick="startBoomLift()">Nosta puomi yläasentoon</button>
+              <button class="btn" onclick="lowerBoom()">Laske puomi maahan</button>
+            </div>
+          </div>
+
+          <div class="stopwatch-box">
+            <div style="font-size:0.8rem; color:var(--muted); text-transform:uppercase; font-weight:700;">Sekuntikello</div>
+            <div class="stopwatch-time" id="sw-display">0.00 s</div>
+            <div style="display:flex; gap:0.4rem; justify-content:center; margin-bottom:0.65rem;">
+              <button class="btn btn-ok" onclick="toggleStopwatch()">Käynnistä / Pysäytä</button>
+              <button class="btn" onclick="recordLap()">Kirjaa tulos</button>
+              <button class="btn" onclick="clearLaps()">Nollaa</button>
+            </div>
+            <div style="font-size:0.8rem; text-align:left; background:#1e293b; padding:0.55rem; border-radius:6px;">
+              <div>Kirjatut nostoajat (tavoite 3,60–3,90 s):</div>
+              <div id="lap-list" style="color:var(--accent); font-weight:700; margin:0.2rem 0;">–</div>
+              <div>Keskiarvo: <strong id="lap-avg">–</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VÄLILEHTI 3: ISO-HYDRAULIKAAVIO & MEKANIIKKA -->
+    <section id="tab-diagram" class="view-section">
+      <div class="card">
+        <h2>Täsmällinen ISO-hydraulikaavio (A1/A2, Psv, NFC) ja mekaaninen halkileikkaus</h2>
+        <div class="diagram-grid">
+          <div class="svg-wrapper">
+            <svg id="hyd-svg" viewBox="0 0 760 550" width="100%">
+              <defs>
+                <marker id="arr-dark" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                  <path d="M0,0 L6,3 L0,6 Z" fill="#0f172a"/>
+                </marker>
+              </defs>
+
+              <!-- VÄRIKOODISELITE -->
+              <rect x="6" y="6" width="154" height="94" fill="#ffffff" stroke="#64748b" stroke-width="1.2"/>
+              <text x="12" y="20" fill="#0f172a" font-size="9.5" font-weight="bold">Öljyn virtaus &amp; paine</text>
+              <rect x="12" y="28" width="14" height="8" fill="#ef4444"/><text x="32" y="35" fill="#0f172a" font-size="9">Täysi työpaine (a1/a2)</text>
+              <rect x="12" y="42" width="14" height="8" fill="#f97316"/><text x="32" y="49" fill="#0f172a" font-size="9">Esiohjaus (a3) / EPPR (a4)</text>
+              <rect x="12" y="56" width="14" height="8" fill="#3b82f6"/><text x="32" y="63" fill="#0f172a" font-size="9">Negatiivinen ohjaus (Pi1/Pi2)</text>
+              <rect x="12" y="70" width="14" height="8" fill="#22c55e"/><text x="32" y="77" fill="#0f172a" font-size="9">Paluu / kotelovuoto (Dr)</text>
+
+              <!-- PUMPPUKOTELO -->
+              <rect x="165" y="18" width="582" height="445" fill="none" stroke="#475569" stroke-width="1.4" stroke-dasharray="7,4"/>
+
+              <!-- EPPR-PROPORTIONAALIVENTTIILI Psv (yläkeskellä) -->
+              <rect x="375" y="62" width="66" height="36" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+              <line x1="392" y1="94" x2="416" y2="66" stroke="#0f172a" stroke-width="1.3" marker-end="url(#arr-dark)"/>
+              <rect x="355" y="70" width="20" height="20" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.3"/>
+              <line x1="358" y1="88" x2="372" y2="72" stroke="#0f172a" stroke-width="1.2"/>
+              <text x="380" y="56" fill="#0f172a" font-size="10" font-weight="bold">Psv (EPPR) → a4</text>
+
+              <!-- VASEN SÄÄDINLOHKO (A1) -->
+              <rect x="195" y="135" width="96" height="34" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+              <rect id="f1-piston" x="225" y="137" width="32" height="30" fill="#94a3b8" stroke="#0f172a" stroke-width="1.5"/>
+              <line x1="257" y1="152" x2="310" y2="152" stroke="#0f172a" stroke-width="3"/>
+              <text x="178" y="156" fill="#0f172a" font-size="11" font-weight="bold">F1</text>
+
+              <g id="spool-a1-group">
+                <rect x="200" y="210" width="30" height="28" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>
+                <rect x="230" y="210" width="30" height="28" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.4"/>
+                <rect x="260" y="210" width="30" height="28" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>
+                <line x1="208" y1="234" x2="208" y2="214" stroke="#0f172a" stroke-width="1.2" marker-end="url(#arr-dark)"/>
+                <line x1="222" y1="214" x2="222" y2="234" stroke="#0f172a" stroke-width="1.2" marker-end="url(#arr-dark)"/>
+                <line x1="267" y1="234" x2="283" y2="214" stroke="#0f172a" stroke-width="1.2" marker-end="url(#arr-dark)"/>
+                <line x1="283" y1="234" x2="267" y2="214" stroke="#0f172a" stroke-width="1.2" marker-end="url(#arr-dark)"/>
+              </g>
+              <path d="M180,224 L184,218 L188,230 L192,218 L196,230 L200,224" fill="none" stroke="#0f172a" stroke-width="1.3"/>
+              <path d="M290,224 L294,218 L298,230 L302,218 L306,230 L310,224" fill="none" stroke="#0f172a" stroke-width="1.3"/>
+
+              <rect x="205" y="268" width="26" height="44" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.3"/>
+              <rect x="258" y="268" width="32" height="44" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.3"/>
+              <text x="220" y="326" fill="#0f172a" font-size="10" font-weight="bold">Pi1</text>
+
+              <!-- OIKEA SÄÄDINLOHKO (A2) -->
+              <rect x="495" y="135" width="110" height="36" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.6"/>
+              <rect id="f2-piston" x="530" y="137" width="36" height="32" fill="#94a3b8" stroke="#0f172a" stroke-width="1.6"/>
+              <line x1="470" y1="153" x2="530" y2="153" stroke="#0f172a" stroke-width="3"/>
+              <text x="612" y="157" fill="#0f172a" font-size="11" font-weight="bold">F2</text>
+
+              <g id="spool-a2-group">
+                <rect x="505" y="210" width="32" height="30" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+                <rect x="537" y="210" width="32" height="30" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.5"/>
+                <rect x="569" y="210" width="32" height="30" fill="#ffffff" stroke="#0f172a" stroke-width="1.5"/>
+                <line x1="514" y1="236" x2="514" y2="214" stroke="#0f172a" stroke-width="1.3" marker-end="url(#arr-dark)"/>
+                <line x1="528" y1="214" x2="528" y2="236" stroke="#0f172a" stroke-width="1.3" marker-end="url(#arr-dark)"/>
+                <line x1="576" y1="236" x2="594" y2="214" stroke="#0f172a" stroke-width="1.3" marker-end="url(#arr-dark)"/>
+                <line x1="594" y1="236" x2="576" y2="214" stroke="#0f172a" stroke-width="1.3" marker-end="url(#arr-dark)"/>
+              </g>
+              <path d="M601,225 L606,217 L611,233 L616,217 L621,233 L626,217 L631,233 L636,225" fill="none" stroke="#0f172a" stroke-width="1.8"/>
+              <line x1="636" y1="215" x2="636" y2="235" stroke="#0f172a" stroke-width="2"/>
+              <text x="642" y="229" fill="#0f172a" font-size="11" font-weight="bold">A</text>
+
+              <rect x="498" y="268" width="32" height="50" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.4"/>
+              <text x="472" y="295" fill="#0f172a" font-size="11" font-weight="bold">C/D</text>
+
+              <rect x="568" y="268" width="34" height="50" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.4"/>
+              <text x="610" y="295" fill="#0f172a" font-size="11" font-weight="bold">E</text>
+
+              <!-- LINJAT -->
+              <polyline points="335,380 335,45 415,45 415,12" fill="none" stroke="#ef4444" stroke-width="3.2"/>
+              <text x="422" y="28" fill="#0f172a" font-size="11" font-weight="bold">A1 (a1)</text>
+
+              <polyline points="445,380 445,45 695,45 695,12" fill="none" stroke="#ef4444" stroke-width="3.2"/>
+              <text x="702" y="28" fill="#0f172a" font-size="11" font-weight="bold">A2 (a2)</text>
+
+              <polyline points="445,306 498,306" fill="none" stroke="#ef4444" stroke-width="2.2"/>
+              <polyline id="line-b" points="335,282 498,282" fill="none" stroke="#f97316" stroke-width="2.4" stroke-dasharray="5,2"/>
+              <text x="380" y="275" fill="#0f172a" font-size="10.5" font-weight="bold">B (Cross)</text>
+
+              <!-- EPPR-linja a4 -->
+              <polyline id="line-a4" points="441,80 470,80 470,312 498,312" fill="none" stroke="#f97316" stroke-width="2"/>
+
+              <!-- Esiohjauslinja a3 -->
+              <polyline points="535,404 675,404 675,188 537,188 537,210" fill="none" stroke="#f97316" stroke-width="2"/>
+              <polyline points="675,188 230,188 230,210" fill="none" stroke="#f97316" stroke-width="1.8"/>
+
+              <polyline id="line-pi2" points="585,495 585,318" fill="none" stroke="#3b82f6" stroke-width="3"/>
+              <text x="592" y="488" fill="#1d4ed8" font-size="11" font-weight="bold">Pi2 (NFC)</text>
+
+              <polyline points="275,404 185,404 185,495" fill="none" stroke="#22c55e" stroke-width="2.2"/>
+              <text x="192" y="488" fill="#15803d" font-size="10.5" font-weight="bold">Dr1 / Dr3</text>
+
+              <!-- ALAREUNAN PUMPUT -->
+              <rect x="195" y="382" width="56" height="44" rx="4" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.8"/>
+              <text x="215" y="410" fill="#0f172a" font-size="16" font-weight="bold">M</text>
+              <line x1="251" y1="404" x2="535" y2="404" stroke="#0f172a" stroke-width="3"/>
+
+              <circle cx="335" cy="404" r="24" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+              <line id="iso-swash-1" x1="313" y1="424" x2="357" y2="384" stroke="#0f172a" stroke-width="2" marker-end="url(#arr-dark)"/>
+              <text x="326" y="444" fill="#0f172a" font-size="11" font-weight="bold">A1</text>
+
+              <circle cx="445" cy="404" r="24" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+              <line id="iso-swash-2" x1="423" y1="424" x2="467" y2="384" stroke="#0f172a" stroke-width="2" marker-end="url(#arr-dark)"/>
+              <text x="436" y="444" fill="#0f172a" font-size="11" font-weight="bold">A2</text>
+
+              <circle cx="520" cy="404" r="14" fill="#ffffff" stroke="#0f172a" stroke-width="1.6"/>
+              <text x="506" y="432" fill="#0f172a" font-size="10" font-weight="bold">A3 (a3)</text>
+            </svg>
+          </div>
+
+          <div class="svg-dark-wrapper">
+            <svg id="mech-svg" viewBox="0 0 430 430" width="100%">
+              <rect x="65" y="38" width="275" height="354" rx="10" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+              <line x1="65" y1="215" x2="340" y2="215" stroke="#475569" stroke-width="2" stroke-dasharray="6,3"/>
+              <rect x="148" y="12" width="22" height="404" rx="2" fill="#94a3b8" stroke="#e2e8f0" stroke-width="1.5"/>
+              <rect x="144" y="198" width="30" height="34" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+
+              <g id="swash-top" transform="rotate(-16, 159, 98)">
+                <path d="M 105 88 L 218 88 L 228 106 L 105 106 Z" fill="#38bdf8" fill-opacity="0.3" stroke="#38bdf8" stroke-width="2"/>
+                <line x1="218" y1="97" x2="255" y2="97" stroke="#38bdf8" stroke-width="3"/>
+              </g>
+              <rect x="108" y="122" width="102" height="58" rx="4" fill="#334155" stroke="#cbd5e1" stroke-width="1.5"/>
+              <rect id="piston-top-l" x="118" y="102" width="14" height="42" fill="#ef4444" stroke="#fecaca"/>
+              <rect id="piston-top-r" x="186" y="114" width="14" height="42" fill="#3b82f6" stroke="#bfdbfe"/>
+              <rect x="106" y="180" width="106" height="8" fill="#f59e0b"/>
+
+              <g id="swash-bot" transform="rotate(16, 159, 332)">
+                <path d="M 105 324 L 228 324 L 218 342 L 105 342 Z" fill="#38bdf8" fill-opacity="0.3" stroke="#38bdf8" stroke-width="2"/>
+                <line x1="218" y1="333" x2="255" y2="333" stroke="#38bdf8" stroke-width="3"/>
+              </g>
+              <rect x="108" y="250" width="102" height="58" rx="4" fill="#334155" stroke="#cbd5e1" stroke-width="1.5"/>
+              <rect id="piston-bot-l" x="118" y="286" width="14" height="42" fill="#ef4444" stroke="#fecaca"/>
+              <rect id="piston-bot-r" x="186" y="274" width="14" height="42" fill="#3b82f6" stroke="#bfdbfe"/>
+              <rect x="106" y="242" width="106" height="8" fill="#f59e0b"/>
+
+              <rect x="262" y="55" width="38" height="320" rx="4" fill="#0f172a" stroke="#64748b" stroke-width="1.5"/>
+              <rect id="mech-servo-piston" x="268" y="88" width="26" height="65" rx="3" fill="#f97316" stroke="#fed7aa" stroke-width="1.5"/>
+              <circle cx="262" cy="108" r="7" fill="#eab308" stroke="#fef08a"/>
+              <rect x="270" y="168" width="22" height="54" fill="#22c55e" fill-opacity="0.25" stroke="#22c55e" stroke-dasharray="4,3"/>
+
+              <g fill="#f8fafc" font-size="10.5" font-weight="bold">
+                <text x="312" y="112" fill="#f97316">1 (Säätömäntä)</text>
+                <text x="312" y="132" fill="#eab308">2 (Kääntötappi)</text>
+                <text x="312" y="198" fill="#22c55e">4 (Jousipaketti)</text>
+                <text x="312" y="345" fill="#38bdf8">6 (Vinolevy)</text>
+                <text x="155" y="24" text-anchor="middle">7 (Käyttöakseli)</text>
+                <text x="42" y="142" fill="#ef4444">12 (Mäntä)</text>
+                <text x="42" y="186" fill="#f59e0b">14 (Jakolevy)</text>
+                <text x="42" y="218">15 (Kytkinholkki)</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VÄLILEHTI 4: PUMPPUPENKKI (P-Q, Pi-Q JA EPPR) -->
+    <section id="tab-bench" class="view-section">
+      <div class="card">
+        <h2>Pumppupenkin ominaiskäyrästöt: P–Q-tehokäyrät, Pi–Q-ohjauskäyrä ja EPPR-käyrä</h2>
+        <div class="bench-grid">
+          <div>
+            <canvas id="pq-canvas" width="640" height="360"></canvas>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.65rem;">
+              <canvas id="piq-canvas" width="310" height="220"></canvas>
+              <canvas id="eppr-canvas" width="310" height="220"></canvas>
+            </div>
+          </div>
+
+          <div>
+            <h3>Testipisteen kuormitus</h3>
+            <div class="screw-box">
+              <div class="screw-header">
+                <span>Työpaine (p) testipenkissä</span>
+                <span class="screw-val" id="val-bench-p">150 bar</span>
+              </div>
+              <input type="range" id="ctrl-bench-p" min="20" max="350" value="150" step="5" oninput="updateBenchPreview()">
+            </div>
+
+            <div style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.75rem;">
+              <button class="btn btn-primary" onclick="recordBenchPoint()">Kirjaa mittauspiste</button>
+              <button class="btn btn-ok" onclick="runFullSweep()">Täysi pyyhkäisy (20–350 bar)</button>
+              <button class="btn" onclick="clearBenchPoints()">Tyhjennä</button>
+            </div>
+
+            <table>
+              <thead>
+                <tr>
+                  <th>Paine (bar)</th>
+                  <th>Power Mode</th>
+                  <th>Standard</th>
+                  <th>Mitattu Q</th>
+                </tr>
+              </thead>
+              <tbody id="bench-tbody">
+                <tr><td colspan="4" style="color:var(--muted);">Ei vielä mittauksia.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+  let state = {
+    pokayokeLocked: true,
+    currentStep: 1,
+    activeCase: 0,
+    selectedMeter: 'none',
+    selectedPort: null,
+    oilTemp: 50,
+    rpm: 1900,
+    pilotSet: 40,
+    qMax: 216,
+    qMin: 40,
+    nfcShift: 10.0,
+    outerSet: 121,
+    innerSet: 100,
+    workMode: 'power', // power (150mA), std (400mA), idle (600mA)
+    leverPct: 100,
+    crossBar: 0,
+    benchP: 150,
+    benchPoints: [],
+    faults: {
+      epprBroken: false,
+      pilotLow: false,
+      nfcClogged: false,
+      powerLow: false,
+      crossStuck: false
+    },
+    boomPct: 0,
+    boomMoving: false,
+    swRunning: false,
+    swElapsed: 0,
+    swLastTs: 0,
+    laps: []
+  };
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+    if (tabId === 'tab-bench') drawAllBenchCanvases();
+  }
+
+  function togglePokayokeLock() {
+    state.pokayokeLocked = !state.pokayokeLocked;
+    document.getElementById('btn-pokayoke-mode').textContent = 'Pokayoke-lukitus: ' + (state.pokayokeLocked ? 'PÄÄLLÄ' : 'POIS (Vapaa)');
+    applyLocks();
+  }
+
+  function applyLocks() {
+    const locked = state.pokayokeLocked;
+    const step = state.currentStep;
+
+    const lockLimits = locked && step < 4;
+    const lockNfc = locked && step < 4;
+    const lockPower = locked && step < 5;
+
+    document.getElementById('ctrl-qmax').disabled = lockLimits;
+    document.getElementById('ctrl-qmin').disabled = lockLimits;
+    document.getElementById('box-flow-limits').classList.toggle('locked', lockLimits);
+    document.getElementById('tag-limits').textContent = lockLimits ? 'Lukittu (Vaihe 4)' : 'Avoin';
+    document.getElementById('tag-limits').classList.toggle('open', !lockLimits);
+
+    document.getElementById('ctrl-nfc-shift').disabled = lockNfc;
+    document.getElementById('box-nfc-screw').classList.toggle('locked', lockNfc);
+    document.getElementById('tag-nfc').textContent = lockNfc ? 'Lukittu (Vaihe 4)' : 'Avoin';
+    document.getElementById('tag-nfc').classList.toggle('open', !lockNfc);
+
+    document.getElementById('ctrl-outer').disabled = lockPower;
+    document.getElementById('ctrl-inner').disabled = lockPower;
+    document.getElementById('box-power-screws').classList.toggle('locked', lockPower);
+    document.getElementById('tag-power').textContent = lockPower ? 'Lukittu (Vaihe 5)' : 'Avoin';
+    document.getElementById('tag-power').classList.toggle('open', !lockPower);
+  }
+
+  function setWorkMode(mode) {
+    state.workMode = mode;
+    ['power', 'std', 'idle'].forEach(m => {
+      document.getElementById('mode-' + m).classList.toggle('btn-primary', m === mode);
+    });
+    updateSim();
+    updateMeterReading();
+  }
+
+  function getEpprState() {
+    if (state.faults.epprBroken) return { ma: 0, bar: 0 };
+    if (state.workMode === 'power') return { ma: 150, bar: 1.0 };
+    if (state.workMode === 'std') return { ma: 400, bar: 16.0 };
+    return { ma: 600, bar: 32.0 };
+  }
+
+  function getPiPressure() {
+    if (state.faults.nfcClogged) return 34.0;
+    return Number((32.5 - (state.leverPct / 100) * 28.5).toFixed(1));
+  }
+
+  function calcFlow(p, customMode = state.workMode) {
+    const rpmScale = state.rpm / 1900;
+    const maxQ = state.qMax * rpmScale;
+    const minQ = state.qMin * rpmScale;
+
+    // 1. NFC (Pi-Q) rajoitus
+    const pi = getPiPressure();
+    let nfcQ = maxQ;
+    if (pi >= 31.2) {
+      nfcQ = minQ;
+    } else if (pi > state.nfcShift) {
+      const ratio = (31.2 - pi) / (31.2 - state.nfcShift);
+      nfcQ = minQ + ratio * (maxQ - minQ);
+    }
+
+    // Esiohjauspaineen vaikutus
+    if (state.pilotSet < 32) {
+      nfcQ *= (state.pilotSet / 40);
+    }
+
+    // 2. Vakiotehosäätö (P-Q) + EPPR-toisiopaine
+    let epprBar = 1.0;
+    if (!state.faults.epprBroken) {
+      if (customMode === 'std') epprBar = 16.0;
+      else if (customMode === 'idle') epprBar = 32.0;
+    }
+
+    const crossEffect = state.faults.crossStuck ? 0 : state.crossBar * 0.45;
+    const effP = p + crossEffect + epprBar * 1.6;
+    const kneeP = state.outerSet * (state.innerSet / 100);
+
+    let powerQ = maxQ;
+    if (effP > kneeP) {
+      const kW = (kneeP * maxQ) / 600;
+      powerQ = (kW * 600) / effP;
+      if (effP > 250) {
+        powerQ *= (1 - (effP - 250) * 0.0018);
+      }
+    }
+
+    let q = Math.max(minQ * 0.5, Math.min(nfcQ, powerQ));
+    if (p >= 350) q = Math.min(q, 64 * (state.innerSet / 100));
+    return Math.max(0, Number(q.toFixed(1)));
+  }
+
+  function updateSim() {
+    state.pilotSet = Number(document.getElementById('ctrl-pilot-set').value);
+    state.qMax = Number(document.getElementById('ctrl-qmax').value);
+    state.qMin = Number(document.getElementById('ctrl-qmin').value);
+    state.nfcShift = Number(document.getElementById('ctrl-nfc-shift').value);
+    state.outerSet = Number(document.getElementById('ctrl-outer').value);
+    state.innerSet = Number(document.getElementById('ctrl-inner').value);
+    state.leverPct = Number(document.getElementById('ctrl-lever').value);
+    state.crossBar = Number(document.getElementById('ctrl-cross').value);
+
+    document.getElementById('val-pilot-set').textContent = state.pilotSet + ' bar';
+    document.getElementById('val-qmax').textContent = state.qMax + ' l/min';
+    document.getElementById('val-qmin').textContent = state.qMin + ' l/min';
+    document.getElementById('val-nfc-shift').textContent = state.nfcShift.toFixed(1).replace('.', ',') + ' bar';
+    document.getElementById('val-outer').textContent = state.outerSet + ' bar';
+    document.getElementById('val-inner').textContent = state.innerSet + ' %';
+    document.getElementById('val-lever').textContent = state.leverPct + ' %';
+    document.getElementById('val-cross').textContent = state.crossBar + ' bar';
+
+    const activeTab = document.querySelector('.view-section.active').id;
+    const p = activeTab === 'tab-bench' ? state.benchP : (state.leverPct === 0 ? 35 : 150);
+    const q = calcFlow(p);
+    const eppr = getEpprState();
+    const anglePct = Math.round((q / 216) * 100);
+
+    // Moottorin kuormitus
+    const hydKw = (p * q) / 600;
+    const stall = hydKw > 56;
+    const dispRpm = stall ? Math.max(950, state.rpm - Math.round((hydKw - 56) * 35)) : state.rpm;
+
+    document.getElementById('g-p').textContent = p + ' bar';
+    document.getElementById('g-q').textContent = q.toFixed(1).replace('.', ',') + ' l/min';
+    document.getElementById('g-eppr').textContent = `${eppr.ma} mA / ${eppr.bar} bar`;
+    document.getElementById('g-rpm').textContent = `${dispRpm} rpm / ${anglePct}%`;
+
+    const banner = document.getElementById('sys-banner');
+    if (stall) {
+      banner.className = 'status-banner danger';
+      banner.textContent = `YLIKUORMITUS: Polttomoottori sakkaa (${dispRpm} rpm)! Tehorajoitus on liian korkealla tai EPPR-ohjaus on virraton.`;
+    } else if (state.faults.epprBroken) {
+      banner.className = 'status-banner warn';
+      banner.textContent = 'Vika aktiivinen: EPPR-venttiilin (Psv) virta on 0 mA -> pumppu lukittunut Power Modeen.';
+    } else if (state.pilotSet < 38) {
+      banner.className = 'status-banner warn';
+      banner.textContent = `Vika aktiivinen: Esiohjauspaine a3 on liian matala (${state.pilotSet} bar).`;
+    } else {
+      banner.className = 'status-banner ok';
+      banner.textContent = 'Järjestelmä toimii vakaasti. Tarkista mittausnipat ja säädöt Pokayoke-välilehdellä.';
+    }
+
+    updateDiagram(anglePct, getPiPressure(), eppr.bar);
+    updateMeterReading();
+    if (activeTab === 'tab-bench') drawAllBenchCanvases();
+  }
+
+  /* ================== POKAYOKE-SÄÄTÖ JA VIANHAKU ================== */
+  const CASES = [
+    {
+      title: 'Perussäätö (Tehtaan asennusarvot)',
+      desc: 'Säädä kaksoispumpun esiohjauspaine (40 bar), tilavuusvirrat (216 / 40 l/min), NFC-käyrä (10,0 bar) ja vakioteho (121 bar / 100 %) Pokayoke-järjestyksessä.',
+      setup: () => {
+        state.oilTemp = 25; state.rpm = 1200;
+        document.getElementById('ctrl-pilot-set').value = 34;
+        document.getElementById('ctrl-qmax').value = 196;
+        document.getElementById('ctrl-qmin').value = 54;
+        document.getElementById('ctrl-nfc-shift').value = 14.5;
+        document.getElementById('ctrl-outer').value = 102;
+        document.getElementById('ctrl-inner').value = 82;
+        state.faults = { epprBroken: false, pilotLow: false, nfcClogged: false, powerLow: false, crossStuck: false };
+      }
+    },
+    {
+      title: 'Vika 1: Polttomoottori sakkaa kuormituksessa',
+      desc: 'Kuljettaja ilmoittaa, että moottori savuttaa ja kierrokset putoavat Standard-tilassakin. Tutki EPPR-venttiilin ohjausvirta (Psv) ja toisiopaine (a4)!',
+      setup: () => {
+        state.oilTemp = 50; state.rpm = 1900;
+        setWorkMode('std');
+        document.getElementById('ctrl-pilot-set').value = 40;
+        document.getElementById('ctrl-qmax').value = 216;
+        document.getElementById('ctrl-qmin').value = 40;
+        document.getElementById('ctrl-nfc-shift').value = 10.0;
+        document.getElementById('ctrl-outer').value = 121;
+        document.getElementById('ctrl-inner').value = 100;
+        state.faults = { epprBroken: true, pilotLow: false, nfcClogged: false, powerLow: false, crossStuck: false };
+      }
+    },
+    {
+      title: 'Vika 2: Kaikki työlaitteiden liikkeet hitaita ja voimattomia',
+      desc: 'Molemmat pumput tuottavat liian vähän öljyä. Aloita Pokayoke-tarkastus esiohjauspumpun mittausnipasta a3 (60 bar mittari).',
+      setup: () => {
+        state.oilTemp = 50; state.rpm = 1900;
+        document.getElementById('ctrl-pilot-set').value = 24;
+        document.getElementById('ctrl-qmax').value = 216;
+        document.getElementById('ctrl-qmin').value = 40;
+        document.getElementById('ctrl-nfc-shift').value = 10.0;
+        document.getElementById('ctrl-outer').value = 121;
+        document.getElementById('ctrl-inner').value = 100;
+        state.faults = { epprBroken: false, pilotLow: true, nfcClogged: false, powerLow: false, crossStuck: false };
+      }
+    },
+    {
+      title: 'Vika 3: Hydrauliöljy kuumenee voimakkaasti, kun vivut ovat keskellä',
+      desc: 'Pumppu ei palaudu minimikulmalle tyhjäkäynnillä. Mittaa negatiivinen ohjauspaine nipasta Pi1/Pi2 ja tarkasta NFC-kuristin.',
+      setup: () => {
+        state.oilTemp = 50; state.rpm = 1900;
+        document.getElementById('ctrl-lever').value = 0;
+        document.getElementById('ctrl-pilot-set').value = 40;
+        document.getElementById('ctrl-qmax').value = 216;
+        document.getElementById('ctrl-qmin').value = 64;
+        document.getElementById('ctrl-nfc-shift').value = 16.0;
+        document.getElementById('ctrl-outer').value = 121;
+        document.getElementById('ctrl-inner').value = 100;
+        state.faults = { epprBroken: false, pilotLow: false, nfcClogged: true, powerLow: false, crossStuck: false };
+      }
+    },
+    {
+      title: 'Vika 4: Kaivinkone tuntuu laiskalta keskipaineilla (130–200 bar)',
+      desc: 'Esiohjaus ja EPPR ovat kunnossa, mutta vakiotehokäyrä taittuu alas liian aikaisin. Etene vaiheeseen 5 ja säädä ulompi ja sisempi ruuvi.',
+      setup: () => {
+        state.oilTemp = 50; state.rpm = 1900;
+        document.getElementById('ctrl-pilot-set').value = 40;
+        document.getElementById('ctrl-qmax').value = 216;
+        document.getElementById('ctrl-qmin').value = 40;
+        document.getElementById('ctrl-nfc-shift').value = 10.0;
+        document.getElementById('ctrl-outer').value = 96;
+        document.getElementById('ctrl-inner').value = 76;
+        state.faults = { epprBroken: false, pilotLow: false, nfcClogged: false, powerLow: true, crossStuck: false };
+      }
+    },
+    {
+      title: 'Vika 5: Kahden liikkeen yhtäaikainen ajo kuormittaa moottoria liikaa',
+      desc: 'Ristikkäisohjaus (Cross-sensing) ei pienennä kulmaa, kun toista pumppua kuormitetaan. Herkistä kompensointikara vaiheessa 5.',
+      setup: () => {
+        state.oilTemp = 50; state.rpm = 1900;
+        document.getElementById('ctrl-cross').value = 200;
+        document.getElementById('ctrl-pilot-set').value = 40;
+        document.getElementById('ctrl-qmax').value = 216;
+        document.getElementById('ctrl-qmin').value = 40;
+        document.getElementById('ctrl-nfc-shift').value = 10.0;
+        document.getElementById('ctrl-outer').value = 121;
+        document.getElementById('ctrl-inner').value = 100;
+        state.faults = { epprBroken: false, pilotLow: false, nfcClogged: false, powerLow: false, crossStuck: true };
+      }
+    }
+  ];
+
+  function loadCase(idx) {
+    state.activeCase = idx;
+    state.currentStep = 1;
+    CASES[idx].setup();
+
+    document.getElementById('case-description').innerHTML = `<strong>${CASES[idx].title}:</strong> ${CASES[idx].desc}`;
+    document.getElementById('pk-temp').textContent = state.oilTemp + ' °C';
+    document.getElementById('pk-rpm').textContent = state.rpm + ' rpm';
+
+    document.getElementById('btn-repair-eppr').style.display = state.faults.epprBroken ? 'inline-block' : 'none';
+    document.getElementById('btn-clean-nfc').style.display = state.faults.nfcClogged ? 'inline-block' : 'none';
+    document.getElementById('btn-clean-cross').style.display = state.faults.crossStuck ? 'inline-block' : 'none';
+
+    refreshStepUI();
+    applyLocks();
+    updateSim();
+  }
+
+  function refreshStepUI() {
+    for (let i = 1; i <= 5; i++) {
+      const card = document.getElementById('step-' + i);
+      const badge = document.getElementById('st-' + i + '-badge');
+      card.classList.remove('active-step', 'done-step', 'blocked-step');
+
+      if (i < state.currentStep) {
+        card.classList.add('done-step');
+        badge.textContent = 'Hyväksytty';
+        badge.style.color = 'var(--ok)';
+      } else if (i === state.currentStep) {
+        card.classList.add('active-step');
+        badge.textContent = 'Työn alla';
+        badge.style.color = 'var(--accent)';
+      } else {
+        card.classList.add('blocked-step');
+        badge.textContent = 'Lukittu';
+        badge.style.color = 'var(--muted)';
+      }
+    }
+
+    document.getElementById('btn-verify-step2').disabled = state.currentStep !== 2;
+    document.getElementById('btn-verify-step3').disabled = state.currentStep !== 3;
+    document.getElementById('btn-verify-step4').disabled = state.currentStep !== 4;
+    document.getElementById('btn-verify-step5').disabled = state.currentStep !== 5;
+  }
+
+  function setPokayokeAlert(msg, type = '') {
+    const el = document.getElementById('pokayoke-alert');
+    el.className = 'status-banner ' + type;
+    el.textContent = msg;
+  }
+
+  function prepareConditions() {
+    state.oilTemp = 50;
+    state.rpm = 1900;
+    document.getElementById('pk-temp').textContent = '50 °C';
+    document.getElementById('pk-rpm').textContent = '1900 rpm';
+    state.currentStep = 2;
+    refreshStepUI();
+    applyLocks();
+    updateSim();
+    setPokayokeAlert('Vaihe 1 valmis: Käyttöolosuhteet (50 °C, 1900 rpm) täyttyvät. Siirry mittaamaan nippa a3.', 'ok');
+  }
+
+  function verifyStep2() {
+    if (state.selectedPort !== 'a3' || state.selectedMeter !== '60') {
+      setPokayokeAlert('Pokayoke-esto: Kytke ensin 0–60 bar painemittari mittausnippaan a3!', 'danger');
+      return;
+    }
+    if (state.pilotSet < 39 || state.pilotSet > 41) {
+      setPokayokeAlert(`Pokayoke-esto: Esiohjauspaine on ${state.pilotSet} bar. Säädä se ruuvilla 1 arvoon 40 bar ennen jatkamista!`, 'warn');
+      return;
+    }
+    state.currentStep = 3;
+    refreshStepUI();
+    applyLocks();
+    setPokayokeAlert('Vaihe 2 hyväksytty: Esiohjauspaine 40 bar kunnossa. Siirry EPPR-venttiilin tarkastukseen.', 'ok');
+  }
+
+  function repairEpprHarness() {
+    state.faults.epprBroken = false;
+    document.getElementById('btn-repair-eppr').style.display = 'none';
+    updateSim();
+    setPokayokeAlert('EPPR-proportionaaliventtiilin johdinliitos korjattu! Ohjausvirta palautui.', 'ok');
+  }
+
+  function verifyStep3() {
+    if (state.faults.epprBroken) {
+      setPokayokeAlert('Pokayoke-esto: EPPR-venttiilin virta on 0 mA! Korjaa katkennut johdin ennen kuittausta.', 'danger');
+      return;
+    }
+    if (!['a4', 'psv'].includes(state.selectedPort)) {
+      setPokayokeAlert('Pokayoke-esto: Mittaa ensin joko liitin Psv (virtapihti) tai nippa a4 (60 bar mittari).', 'warn');
+      return;
+    }
+    state.currentStep = 4;
+    refreshStepUI();
+    applyLocks();
+    setPokayokeAlert('Vaihe 3 hyväksytty: EPPR-ohjaus kunnossa. Ruuvit 2a, 2b ja 3 on nyt avattu!', 'ok');
+  }
+
+  function cleanNfcOrifice() {
+    state.faults.nfcClogged = false;
+    document.getElementById('btn-clean-nfc').style.display = 'none';
+    updateSim();
+    setPokayokeAlert('NFC-vapaakierron kuristin puhdistettu! Negatiivipaine Pi1/Pi2 reagoi jälleen vivun liikkeeseen.', 'ok');
+  }
+
+  function verifyStep4() {
+    if (state.faults.nfcClogged) {
+      setPokayokeAlert('Pokayoke-esto: Negatiivipaine Pi2 on jumittunut ylös! Puhdista tukkeutunut NFC-kuristin.', 'danger');
+      return;
+    }
+    const qMaxOk = Math.abs(state.qMax - 216) <= 2;
+    const qMinOk = Math.abs(state.qMin - 40) <= 2;
+    const nfcOk = Math.abs(state.nfcShift - 10.0) <= 0.5;
+    if (!qMaxOk || !qMinOk || !nfcOk) {
+      setPokayokeAlert('Pokayoke-esto: Säädä ruuvit 2a (216 l/min), 2b (40 l/min) ja 3 (10,0 bar) ohjearvoihin ennen vaihetta 5.', 'warn');
+      return;
+    }
+    state.currentStep = 5;
+    refreshStepUI();
+    applyLocks();
+    setPokayokeAlert('Vaihe 4 hyväksytty: Perusvirtaukset ja NFC-käyrä kunnossa. Vakiotehosäädön kaksoisruuvi on nyt avattu!', 'ok');
+  }
+
+  function cleanCrossSpool() {
+    state.faults.crossStuck = false;
+    document.getElementById('btn-clean-cross').style.display = 'none';
+    updateSim();
+    setPokayokeAlert('Kompensointikara herkistetty! Ristikkäisohjaus rajoittaa nyt summatehoa oikein.', 'ok');
+  }
+
+  function verifyStep5() {
+    if (state.selectedPort !== 'a1' && state.selectedPort !== 'a2') {
+      setPokayokeAlert('Pokayoke-esto: Kytke 0–400 bar korkeapainemittari nippaan a1 tai a2 lopputarkastusta varten.', 'warn');
+      return;
+    }
+    if (state.faults.crossStuck) {
+      setPokayokeAlert('Pokayoke-esto: Kompensointikara on yhä jumissa! Herkistä kara ennen kuittausta.', 'danger');
+      return;
+    }
+    const outerOk = Math.abs(state.outerSet - 121) <= 2;
+    const innerOk = Math.abs(state.innerSet - 100) <= 2;
+    if (!outerOk || !innerOk) {
+      setPokayokeAlert('Pokayoke-esto: Säädä ulompi ruuvi arvoon 121 bar ja sisempi ruuvi arvoon 100 %.', 'warn');
+      return;
+    }
+    state.currentStep = 6;
+    refreshStepUI();
+    setPokayokeAlert('SUORITUS HYVÄKSYTTY (0-VIRHE): Kaikki 5 Pokayoke-vaihetta suoritettu oikeassa järjestyksessä ja tehdasarvot saavutettu!', 'ok');
+  }
+
+  function selectMeter(meter) {
+    state.selectedMeter = meter;
+    ['none', '60', '400', 'ma'].forEach(m => {
+      document.getElementById('m-' + m).classList.toggle('active-meter', m === meter);
+    });
+    updateMeterReading();
+  }
+
+  function connectPort(port) {
+    state.selectedPort = port;
+    ['a1', 'a2', 'a3', 'a4', 'pi2', 'psv'].forEach(p => {
+      document.getElementById('port-' + p).classList.toggle('selected-port', p === port);
+    });
+    updateMeterReading();
+  }
+
+  function updateMeterReading() {
+    const readEl = document.getElementById('meter-reading');
+    const fbEl = document.getElementById('meter-feedback');
+    const m = state.selectedMeter;
+    const p = state.selectedPort;
+
+    if (m === 'none' || !p) {
+      readEl.textContent = '---';
+      readEl.style.color = 'var(--accent)';
+      fbEl.textContent = 'Valitse mittari ja kytke se mittausnippaan.';
+      return;
+    }
+
+    // Pokayoke-painealueen ja mittarityypin tarkastus
+    if (p === 'psv' && m !== 'ma') {
+      readEl.textContent = 'VIRHE';
+      readEl.style.color = 'var(--danger)';
+      fbEl.textContent = 'Pokayoke-esto: Liittimestä Psv mitataan ohjausvirtaa (mA) virtapihdillä, ei painemittarilla!';
+      return;
+    }
+    if (p !== 'psv' && m === 'ma') {
+      readEl.textContent = '0 mA';
+      readEl.style.color = 'var(--warn)';
+      fbEl.textContent = 'Virtapihti on kytketty hydrauliputkeen – ei sähkövirtaa.';
+      return;
+    }
+    if ((p === 'a1' || p === 'a2') && m === '60') {
+      readEl.textContent = 'YLIPAINE!';
+      readEl.style.color = 'var(--danger)';
+      fbEl.textContent = 'POKAYOKE-SUOJAUS: 0–60 bar matalapainemittaria EI SAA kytkeä korkeapainelinjaan a1/a2 (jopa 350 bar)! Vaihda 0–400 bar mittari.';
+      return;
+    }
+    if ((p === 'a3' || p === 'a4' || p === 'pi2') && m === '400') {
+      readEl.textContent = '~ epätarkka';
+      readEl.style.color = 'var(--warn)';
+      fbEl.textContent = 'Pokayoke-huomautus: 0–400 bar mittarin tarkkuus ei riitä matalapainelinjoihin (0–40 bar). Valitse 0–60 bar mittari.';
+      return;
+    }
+
+    readEl.style.color = 'var(--ok)';
+    if (p === 'psv') {
+      const eppr = getEpprState();
+      readEl.textContent = eppr.ma + ' mA';
+      fbEl.textContent = eppr.ma === 0 ? 'VIRRATON (0 mA) – johdin poikki tai kela viallinen!' : 'EPPR-kelan ohjausvirta kunnossa.';
+    } else if (p === 'a3') {
+      readEl.textContent = state.pilotSet.toFixed(1) + ' bar';
+      fbEl.textContent = 'Esiohjauspumpun (A3) paine. Tehtaan ohjearvo: 40,0 bar.';
+    } else if (p === 'a4') {
+      const eppr = getEpprState();
+      readEl.textContent = eppr.bar.toFixed(1) + ' bar';
+      fbEl.textContent = 'EPPR-venttiilin toisiopaine (Power: ~1 bar, Std: ~16 bar, Low Idle: ~32 bar).';
+    } else if (p === 'pi2') {
+      const pi = getPiPressure();
+      readEl.textContent = pi.toFixed(1) + ' bar';
+      fbEl.textContent = 'Negatiivinen ohjauspaine (vivut keskellä ~32 bar, täysi vipu ~4 bar).';
+    } else if (p === 'a1' || p === 'a2') {
+      const sysP = state.leverPct === 0 ? 35 : 150;
+      readEl.textContent = sysP + ' bar';
+      fbEl.textContent = 'Pääpumpun työpaine (400 bar mittari).';
+    }
+  }
+
+  /* ================== KENTTÄMITTAUS (NOSTOPUOMI) ================== */
+  let lastBoomTs = 0;
+  function startBoomLift() {
+    if (state.boomPct >= 100) state.boomPct = 0;
+    state.boomMoving = true;
+    lastBoomTs = performance.now();
+  }
+  function lowerBoom() {
+    state.boomMoving = false;
+    state.boomPct = 0;
+    renderBoom(0);
+  }
+  function renderBoom(pct) {
+    const angle = 18 - (pct / 100) * 46;
+    document.getElementById('boom-group').setAttribute('transform', `rotate(${angle}, 125, 165)`);
+    const rad = (angle * Math.PI) / 180;
+    const pinX = 125 + 120 * Math.cos(rad) + 37 * Math.sin(rad);
+    const pinY = 165 + 120 * Math.sin(rad) - 37 * Math.cos(rad);
+    document.getElementById('cyl-rod').setAttribute('x2', pinX.toFixed(1));
+    document.getElementById('cyl-rod').setAttribute('y2', pinY.toFixed(1));
+    document.getElementById('boom-pct').textContent = Math.round(pct) + ' %';
+  }
+  function animLoop(ts) {
+    if (state.boomMoving) {
+      const dt = (ts - lastBoomTs) / 1000;
+      lastBoomTs = ts;
+      const q = calcFlow(150);
+      if (q > 1) {
+        const travelSec = (12.1 * 60) / q;
+        state.boomPct += (dt / travelSec) * 100;
+        if (state.boomPct >= 100) {
+          state.boomPct = 100;
+          state.boomMoving = false;
+        }
+        renderBoom(state.boomPct);
+      }
+    }
+    if (state.swRunning) {
+      state.swElapsed += (ts - state.swLastTs) / 1000;
+      state.swLastTs = ts;
+      document.getElementById('sw-display').textContent = state.swElapsed.toFixed(2) + ' s';
+    }
+    requestAnimationFrame(animLoop);
+  }
+  requestAnimationFrame(animLoop);
+
+  function toggleStopwatch() {
+    state.swRunning = !state.swRunning;
+    if (state.swRunning) state.swLastTs = performance.now();
+  }
+  function recordLap() {
+    if (state.swElapsed <= 0.1) return;
+    state.laps.push(Number(state.swElapsed.toFixed(2)));
+    if (state.laps.length > 3) state.laps.shift();
+    document.getElementById('lap-list').textContent = state.laps.map(v => v.toFixed(2) + ' s').join(' | ');
+    const avg = state.laps.reduce((a, b) => a + b, 0) / state.laps.length;
+    document.getElementById('lap-avg').textContent = avg.toFixed(2) + ' s';
+    const chk = document.getElementById('chk-boom');
+    chk.textContent = avg.toFixed(2) + (avg >= 3.6 && avg <= 3.9 ? ' s (OK)' : ' s (Poikkeama)');
+    chk.style.color = avg >= 3.6 && avg <= 3.9 ? 'var(--ok)' : 'var(--warn)';
+    state.swRunning = false;
+    state.swElapsed = 0;
+    document.getElementById('sw-display').textContent = '0.00 s';
+  }
+  function clearLaps() {
+    state.laps = [];
+    state.swRunning = false;
+    state.swElapsed = 0;
+    document.getElementById('sw-display').textContent = '0.00 s';
+    document.getElementById('lap-list').textContent = '–';
+    document.getElementById('lap-avg').textContent = '–';
+  }
+
+  /* ================== ISO-KAAVION JA MEKANIIKAN ANIMAATIO ================== */
+  function updateDiagram(anglePct, pi, epprBar) {
+    const fShift = ((100 - anglePct) / 100) * 26;
+    document.getElementById('f2-piston').setAttribute('x', (530 - fShift).toFixed(1));
+    document.getElementById('f1-piston').setAttribute('x', (225 + fShift * 0.7).toFixed(1));
+
+    const spoolShift = ((50 - anglePct) / 50) * 14;
+    document.getElementById('spool-a2-group').setAttribute('transform', `translate(${spoolShift.toFixed(1)}, 0)`);
+    document.getElementById('spool-a1-group').setAttribute('transform', `translate(${(-spoolShift * 0.7).toFixed(1)}, 0)`);
+
+    const deg = 2 + (anglePct / 100) * 18;
+    document.getElementById('swash-top').setAttribute('transform', `rotate(${-deg.toFixed(1)}, 159, 98)`);
+    document.getElementById('swash-bot').setAttribute('transform', `rotate(${deg.toFixed(1)}, 159, 332)`);
+    document.getElementById('mech-servo-piston').setAttribute('y', (66 + ((100 - anglePct) / 100) * 44).toFixed(1));
+
+    document.getElementById('line-pi2').setAttribute('stroke', pi > 15 ? '#2563eb' : '#93c5fd');
+    document.getElementById('line-a4').setAttribute('stroke-width', epprBar > 10 ? '3.2' : '1.4');
+    document.getElementById('line-b').setAttribute('stroke', state.crossBar > 80 ? '#ef4444' : '#f97316');
+  }
+
+  /* ================== PUMPPUPENKIN 3 KÄYRÄSTÖÄ ================== */
+  function updateBenchPreview() {
+    state.benchP = Number(document.getElementById('ctrl-bench-p').value);
+    document.getElementById('val-bench-p').textContent = state.benchP + ' bar';
+    updateSim();
+  }
+
+  function recordBenchPoint() {
+    const p = state.benchP;
+    const q = calcFlow(p);
+    state.benchPoints = state.benchPoints.filter(pt => Math.abs(pt.p - p) > 4);
+    state.benchPoints.push({ p, q });
+    state.benchPoints.sort((a, b) => a.p - b.p);
+    renderBenchTable();
+    drawAllBenchCanvases();
+  }
+
+  function runFullSweep() {
+    const pressures = [20, 60, 100, 121, 156, 200, 250, 300, 350];
+    state.benchPoints = pressures.map(p => ({ p, q: calcFlow(p) }));
+    renderBenchTable();
+    drawAllBenchCanvases();
+  }
+
+  function clearBenchPoints() {
+    state.benchPoints = [];
+    renderBenchTable();
+    drawAllBenchCanvases();
+  }
+
+  function renderBenchTable() {
+    const tbody = document.getElementById('bench-tbody');
+    if (state.benchPoints.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" style="color:var(--muted);">Ei vielä mittauksia.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = state.benchPoints.map(pt => {
+      const refPwr = calcFlow(pt.p, 'power');
+      const refStd = calcFlow(pt.p, 'std');
+      return `<tr>
+        <td><strong>${pt.p} bar</strong></td>
+        <td>${refPwr} l/min</td>
+        <td>${refStd} l/min</td>
+        <td style="color:var(--ok); font-weight:700;">${pt.q} l/min</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function drawAllBenchCanvases() {
+    drawPqCanvas();
+    drawPiqCanvas();
+    drawEpprCanvas();
+  }
+
+  function drawPqCanvas() {
+    const c = document.getElementById('pq-canvas');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 54, padR = 20, padT = 26, padB = 38;
+    const pW = W - padL - padR, pH = H - padT - padB;
+    const toX = p => padL + (p / 360) * pW;
+    const toY = q => padT + pH - (q / 250) * pH;
+
+    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+    for (let p = 0; p <= 350; p += 50) { ctx.beginPath(); ctx.moveTo(toX(p), padT); ctx.lineTo(toX(p), padT + pH); ctx.stroke(); }
+    for (let q = 0; q <= 250; q += 50) { ctx.beginPath(); ctx.moveTo(padL, toY(q)); ctx.lineTo(padL + pW, toY(q)); ctx.stroke(); }
+
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + pH); ctx.lineTo(padL + pW, padT + pH); ctx.stroke();
+
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+    for (let p = 0; p <= 350; p += 50) ctx.fillText(p + ' bar', toX(p), padT + pH + 18);
+    ctx.textAlign = 'right';
+    for (let q = 0; q <= 250; q += 50) ctx.fillText(q + ' l', padL - 6, toY(q) + 4);
+
+    // Viitekäyrät: Power Mode (punainen) ja Standard Mode (violetti)
+    const drawRef = (mode, color) => {
+      ctx.strokeStyle = color; ctx.lineWidth = 1.8; ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      for (let p = 10; p <= 350; p += 10) {
+        const q = mode === 'power'
+          ? (p <= 156 ? 216 : Math.max(64, (156 * 216) / p))
+          : (p <= 121 ? 216 : Math.max(48, (121 * 216) / p));
+        if (p === 10) ctx.moveTo(toX(p), toY(q)); else ctx.lineTo(toX(p), toY(q));
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+    };
+    drawRef('power', '#ef4444');
+    drawRef('std', '#8b5cf6');
+
+    // Nykyinen aktiivinen käyrä (vihreä)
+    ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    for (let p = 10; p <= 350; p += 10) {
+      const q = calcFlow(p);
+      if (p === 10) ctx.moveTo(toX(p), toY(q)); else ctx.lineTo(toX(p), toY(q));
+    }
+    ctx.stroke();
+
+    // Kirjatut pisteet
+    ctx.fillStyle = '#0284c7';
+    state.benchPoints.forEach(pt => { ctx.fillRect(toX(pt.p) - 4, toY(pt.q) - 4, 8, 8); });
+
+    ctx.fillStyle = '#0f172a'; ctx.textAlign = 'left';
+    ctx.fillText('P–Q-ominaiskäyrä:  --- Power Mode (150 mA)   --- Standard (400 mA)   — Nykyinen asetus', padL + 4, 16);
+  }
+
+  function drawPiqCanvas() {
+    const c = document.getElementById('piq-canvas');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 42, padR = 14, padT = 24, padB = 32;
+    const pW = W - padL - padR, pH = H - padT - padB;
+    const toX = pi => padL + (pi / 40) * pW;
+    const toY = q => padT + pH - (q / 250) * pH;
+
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + pH); ctx.lineTo(padL + pW, padT + pH); ctx.stroke();
+
+    ctx.strokeStyle = '#2563eb'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(toX(0), toY(state.qMax));
+    ctx.lineTo(toX(state.nfcShift), toY(state.qMax));
+    ctx.lineTo(toX(31.2), toY(state.qMin));
+    ctx.lineTo(toX(40), toY(state.qMin));
+    ctx.stroke();
+
+    const curPi = getPiPressure();
+    const curQ = calcFlow(80);
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath(); ctx.arc(toX(curPi), toY(curQ), 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10.5px sans-serif';
+    ctx.fillText('Pi–Q-käyrä (Negatiiviohjaus)', padL, 15);
+    ctx.fillText('0 bar', padL, padT + pH + 16);
+    ctx.fillText('40 bar (Pi)', padL + pW - 48, padT + pH + 16);
+  }
+
+  function drawEpprCanvas() {
+    const c = document.getElementById('eppr-canvas');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const W = c.width, H = c.height;
+    ctx.clearRect(0, 0, W, H);
+    const padL = 42, padR = 14, padT = 24, padB = 32;
+    const pW = W - padL - padR, pH = H - padT - padB;
+    const toX = ma => padL + (ma / 800) * pW;
+    const toY = bar => padT + pH - (bar / 50) * pH;
+
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(padL, padT); ctx.lineTo(padL, padT + pH); ctx.lineTo(padL + pW, padT + pH); ctx.stroke();
+
+    ctx.strokeStyle = '#f97316'; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(toX(0), toY(0));
+    ctx.lineTo(toX(150), toY(1));
+    ctx.lineTo(toX(400), toY(16));
+    ctx.lineTo(toX(600), toY(32));
+    ctx.lineTo(toX(800), toY(46));
+    ctx.stroke();
+
+    const eppr = getEpprState();
+    ctx.fillStyle = '#16a34a';
+    ctx.beginPath(); ctx.arc(toX(eppr.ma), toY(eppr.bar), 5, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10.5px sans-serif';
+    ctx.fillText('EPPR-käyrä (Psv mA → a4 bar)', padL, 15);
+    ctx.fillText('0 mA', padL, padT + pH + 16);
+    ctx.fillText('800 mA', padL + pW - 36, padT + pH + 16);
+  }
+
+  // Käynnistys
+  loadCase(0);
+</script>
+</body>
+</html>
