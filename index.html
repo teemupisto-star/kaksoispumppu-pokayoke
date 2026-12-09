@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kaksoispumpun Pokayoke-simulaattori (NFC & Vakioteho)</title>
+<title>Kaksoispumpun Pokayoke-simulaattori</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -39,6 +39,27 @@
     border-radius: 999px;
     font-size: 0.8rem;
     font-weight: 600;
+  }
+  .lang-switch {
+    display: inline-flex;
+    background: #020617;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .lang-switch button {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    padding: 5px 11px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .lang-switch button.active {
+    background: var(--accent);
+    color: #020617;
   }
   nav.tabs {
     display: flex;
@@ -213,20 +234,24 @@
 
 <header>
   <div>
-    <h1>KAKSOISPUMPUN POKAYOKE-SIMULAATTORI</h1>
-    <p>Negatiivinen virtausohjaus (NFC) • Vakiotehosäätö (P1+P2) • EPPR-venttiili (Psv) • 0-virheajattelu</p>
+    <h1 data-i18n="app_title">KAKSOISPUMPUN POKAYOKE-SIMULAATTORI</h1>
+    <p data-i18n="app_subtitle">Negatiivinen virtausohjaus (NFC) • Vakiotehosäätö (P1+P2) • EPPR-venttiili (Psv) • 0-virheajattelu</p>
   </div>
-  <div style="display:flex; gap:8px; align-items:center;">
+  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
     <span class="badge" id="globalPokayokeStatus">Pokayoke: Esitarkastus kesken</span>
+    <div class="lang-switch" role="group" aria-label="Language switch">
+      <button id="btn_lang_fi" class="active" onclick="setLang('fi')">FI</button>
+      <button id="btn_lang_en" onclick="setLang('en')">EN</button>
+    </div>
   </div>
 </header>
 
 <nav class="tabs">
-  <button class="tab-btn active" onclick="openTab('tab1', this)">1. Pokayoke &amp; Esiehdot</button>
-  <button class="tab-btn" onclick="openTab('tab2', this)">2. Mittausnipat &amp; Turva</button>
-  <button class="tab-btn" onclick="openTab('tab3', this)">3. Hydrauliikkakaavio &amp; Säätö</button>
-  <button class="tab-btn" onclick="openTab('tab4', this)">4. Pumppupenkki &amp; Kaivinkone</button>
-  <button class="tab-btn" onclick="openTab('tab5', this)">5. 0-virhe-mittauspöytäkirja</button>
+  <button class="tab-btn active" data-i18n="tab1_btn" onclick="openTab('tab1', this)">1. Pokayoke &amp; Esiehdot</button>
+  <button class="tab-btn" data-i18n="tab2_btn" onclick="openTab('tab2', this)">2. Mittausnipat &amp; Turva</button>
+  <button class="tab-btn" data-i18n="tab3_btn" onclick="openTab('tab3', this)">3. Hydrauliikkakaavio &amp; Säätö</button>
+  <button class="tab-btn" data-i18n="tab4_btn" onclick="openTab('tab4', this)">4. Pumppupenkki &amp; Kaivinkone</button>
+  <button class="tab-btn" data-i18n="tab5_btn" onclick="openTab('tab5', this)">5. 0-virhe-mittauspöytäkirja</button>
 </nav>
 
 <main>
@@ -234,24 +259,24 @@
   <section id="tab1" class="tab-content active">
     <div class="grid-2">
       <div class="card">
-        <h2>Vaihe 1: Työturvallisuus &amp; Käyttöolosuhteiden lukitus (Pokayoke)</h2>
-        <p>Ennen yhtäkään paineen, virran tai nostopuomin liikeajan mittausta järjestelmän perusedellytysten on oltava kunnossa. Kylmä öljy tai väärä moottorin kierrosluku vääristää mittaustulokset täysin.</p>
+        <h2 data-i18n="t1_h2">Vaihe 1: Työturvallisuus &amp; Käyttöolosuhteiden lukitus (Pokayoke)</h2>
+        <p data-i18n="t1_intro">Ennen yhtäkään paineen, virran tai nostopuomin liikeajan mittausta järjestelmän perusedellytysten on oltava kunnossa. Kylmä öljy tai väärä moottorin kierrosluku vääristää mittaustulokset täysin.</p>
         
         <label class="check-item">
           <input type="checkbox" class="pk-check" onchange="checkPokayoke()">
-          <span><strong>1. Öljyn lämpötila vakautettu:</strong> Hydrauliöljyn lämpötila on <strong>50 ± 5 °C</strong> (viskositeetti vakioitu).</span>
+          <span data-i18n="pk_1"><strong>1. Öljyn lämpötila vakautettu:</strong> Hydrauliöljyn lämpötila on <strong>50 ± 5 °C</strong> (viskositeetti vakioitu).</span>
         </label>
         <label class="check-item">
           <input type="checkbox" class="pk-check" onchange="checkPokayoke()">
-          <span><strong>2. Polttomoottorin kierrosluku lukittu:</strong> Tehomoodi päällä, kierrosluku tarkistettu <strong>1900 rpm</strong> (ei kuormitusta).</span>
+          <span data-i18n="pk_2"><strong>2. Polttomoottorin kierrosluku lukittu:</strong> Tehomoodi päällä, kierrosluku tarkistettu <strong>1900 rpm</strong> (ei kuormitusta).</span>
         </label>
         <label class="check-item">
           <input type="checkbox" class="pk-check" onchange="checkPokayoke()">
-          <span><strong>3. Kone tuettu ja työalue varmistettu:</strong> Puomin liikerata on esteetön ja hätäseis-kytkimen sijainti on tiedossa.</span>
+          <span data-i18n="pk_3"><strong>3. Kone tuettu ja työalue varmistettu:</strong> Puomin liikerata on esteetön ja hätäseis-kytkimen sijainti on tiedossa.</span>
         </label>
         <label class="check-item">
           <input type="checkbox" class="pk-check" onchange="checkPokayoke()">
-          <span><strong>4. Mittalaitteiden kalibrointi ja mitta-alueet tarkistettu:</strong> Käytössä 0–60 bar matalapainemittari, 0–400 bar korkeapainemittari, virtapihti (mA) ja sekuntikello.</span>
+          <span data-i18n="pk_4"><strong>4. Mittalaitteiden kalibrointi ja mitta-alueet tarkistettu:</strong> Käytössä 0–60 bar matalapainemittari, 0–400 bar korkeapainemittari, virtapihti (mA) ja sekuntikello.</span>
         </label>
 
         <div id="pkFeedback" class="pokayoke-box">
@@ -260,12 +285,12 @@
       </div>
 
       <div class="card">
-        <h2>Kaksoispumpun toimintaperiaate (NFC + Vakioteho + EPPR)</h2>
-        <p>Työkoneen aksiaalimäntäkaksoispumppu (P1 &amp; P2) yhdistää kolme päällekkäistä säätöjärjestelmää:</p>
+        <h2 data-i18n="t1_theory_h2">Kaksoispumpun toimintaperiaate (NFC + Vakioteho + EPPR)</h2>
+        <p data-i18n="t1_theory_p">Työkoneen aksiaalimäntäkaksoispumppu (P1 &amp; P2) yhdistää kolme päällekkäistä säätöjärjestelmää:</p>
         <ul>
-          <li><strong>Negatiivinen virtausohjaus (NFC, Pi1 / Pi2):</strong> Kun ohjausvivut ovat keskiasennossa, avoimen keskiasennon ohivirtauskanavan kuristimelle syntyy korkea NFC-signaalipaine (~32 bar), joka kääntää pumpun minimituotolle (40 l/min) energian säästämiseksi. Kun vipua vedetään, ohivirtaus sulkeutuu, Pi-paine laskee (&lt; 10 bar) ja pumppu kääntyy maksimituotolle (216 l/min).</li>
-          <li><strong>Vakiotehosäätö (Ristikkäistunnistus a1 + a2):</strong> Molempien pumppujen työpaineet summautuvat säätömännälle. Kun kokonaisteho lähestyy dieselmoottorin rajaa (taitepiste 121 bar), vakiotehojousi pienentää vinolevyn kulmaa hyperbolisesti (P × Q = vakio), jotta moottori ei sammu.</li>
-          <li><strong>Sähköhydraulinen tehonrajoitus (EPPR-venttiili, Psv / a4):</strong> Koneen ohjainyksikkö (ECU) säätää suhteellisen magneettiventtiilin virtaa (150–600 mA), joka tuottaa tehonrajoituspaineen a4 (1–32 bar) työmoodin ja moottorin kuormituksen mukaan.</li>
+          <li data-i18n="t1_li1"><strong>Negatiivinen virtausohjaus (NFC, Pi1 / Pi2):</strong> Kun ohjausvivut ovat keskiasennossa, avoimen keskiasennon ohivirtauskanavan kuristimelle syntyy korkea NFC-signaalipaine (~32 bar), joka kääntää pumpun minimituotolle (40 l/min) energian säästämiseksi. Kun vipua vedetään, ohivirtaus sulkeutuu, Pi-paine laskee (&lt; 10 bar) ja pumppu kääntyy maksimituotolle (216 l/min).</li>
+          <li data-i18n="t1_li2"><strong>Vakiotehosäätö (Ristikkäistunnistus a1 + a2):</strong> Molempien pumppujen työpaineet summautuvat säätömännälle. Kun kokonaisteho lähestyy dieselmoottorin rajaa (taitepiste 121 bar), vakiotehojousi pienentää vinolevyn kulmaa hyperbolisesti (P × Q = vakio), jotta moottori ei sammu.</li>
+          <li data-i18n="t1_li3"><strong>Sähköhydraulinen tehonrajoitus (EPPR-venttiili, Psv / a4):</strong> Koneen ohjainyksikkö (ECU) säätää suhteellisen magneettiventtiilin virtaa (150–600 mA), joka tuottaa tehonrajoituspaineen a4 (1–32 bar) työmoodin ja moottorin kuormituksen mukaan.</li>
         </ul>
       </div>
     </div>
@@ -274,86 +299,86 @@
   <!-- VÄLILEHTI 2: MITTAUSNIPAT & POKAYOKE-KYTKENTÄ -->
   <section id="tab2" class="tab-content">
     <div class="card">
-      <h2>Vaihe 2: Mittausnippojen tunnistus ja mittarin valinta (Pokayoke-harjoitus)</h2>
-      <p>Valitse oikea mittaväline jokaiseen mittauspisteeseen. <strong>Huomioi Pokayoke-sääntö:</strong> Matalapainemittarin (0–60 bar) kytkeminen korkeapainelinjaan (a1/a2) rikkoo mittarin välittömästi!</p>
+      <h2 data-i18n="t2_h2">Vaihe 2: Mittausnippojen tunnistus ja mittarin valinta (Pokayoke-harjoitus)</h2>
+      <p data-i18n="t2_intro">Valitse oikea mittaväline jokaiseen mittauspisteeseen. <strong>Huomioi Pokayoke-sääntö:</strong> Matalapainemittarin (0–60 bar) kytkeminen korkeapainelinjaan (a1/a2) rikkoo mittarin välittömästi!</p>
       
       <table>
         <thead>
           <tr>
-            <th>Mittausnippa</th>
-            <th>Järjestelmän osa</th>
-            <th>Odotettu arvoalue</th>
-            <th>Valitse kytkettävä mittaväline</th>
-            <th>Pokayoke-tarkastus</th>
+            <th data-i18n="t2_th1">Mittausnippa</th>
+            <th data-i18n="t2_th2">Järjestelmän osa</th>
+            <th data-i18n="t2_th3">Odotettu arvoalue</th>
+            <th data-i18n="t2_th4">Valitse kytkettävä mittaväline</th>
+            <th data-i18n="t2_th5">Pokayoke-tarkastus</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td><strong>a1 / a2</strong></td>
-            <td>Pääpumppujen P1 &amp; P2 työpaineet</td>
+            <td data-i18n="t2_r1_part">Pääpumppujen P1 &amp; P2 työpaineet</td>
             <td>15 – 350 bar</td>
             <td>
-              <select class="tbl-in" id="sel_a1" onchange="verifyGauge('a1', '400bar')">
-                <option value="">-- Valitse mittari --</option>
-                <option value="60bar">Matalapainemittari 0–60 bar</option>
-                <option value="400bar">Korkeapainemittari 0–400 bar</option>
-                <option value="clamp">Virtapihti (DC mA)</option>
+              <select class="tbl-in gauge-sel" id="sel_a1" onchange="verifyGauge('a1', '400bar')">
+                <option value="" data-i18n="opt_choose">-- Valitse mittari --</option>
+                <option value="60bar" data-i18n="opt_60">Matalapainemittari 0–60 bar</option>
+                <option value="400bar" data-i18n="opt_400">Korkeapainemittari 0–400 bar</option>
+                <option value="clamp" data-i18n="opt_clamp">Virtapihti (DC mA)</option>
               </select>
             </td>
             <td id="res_a1"><span class="status-pill pill-wait">Odottaa valintaa</span></td>
           </tr>
           <tr>
             <td><strong>a3</strong></td>
-            <td>Esiohjauspaine (Pilot pressure)</td>
+            <td data-i18n="t2_r2_part">Esiohjauspaine (Pilot pressure)</td>
             <td>40,0 ± 1,0 bar</td>
             <td>
-              <select class="tbl-in" id="sel_a3" onchange="verifyGauge('a3', '60bar')">
-                <option value="">-- Valitse mittari --</option>
-                <option value="60bar">Matalapainemittari 0–60 bar</option>
-                <option value="400bar">Korkeapainemittari 0–400 bar</option>
-                <option value="clamp">Virtapihti (DC mA)</option>
+              <select class="tbl-in gauge-sel" id="sel_a3" onchange="verifyGauge('a3', '60bar')">
+                <option value="" data-i18n="opt_choose">-- Valitse mittari --</option>
+                <option value="60bar" data-i18n="opt_60">Matalapainemittari 0–60 bar</option>
+                <option value="400bar" data-i18n="opt_400">Korkeapainemittari 0–400 bar</option>
+                <option value="clamp" data-i18n="opt_clamp">Virtapihti (DC mA)</option>
               </select>
             </td>
             <td id="res_a3"><span class="status-pill pill-wait">Odottaa valintaa</span></td>
           </tr>
           <tr>
             <td><strong>a4</strong></td>
-            <td>EPPR-venttiilin ohjauspaine</td>
+            <td data-i18n="t2_r3_part">EPPR-venttiilin ohjauspaine</td>
             <td>1 – 32 bar</td>
             <td>
-              <select class="tbl-in" id="sel_a4" onchange="verifyGauge('a4', '60bar')">
-                <option value="">-- Valitse mittari --</option>
-                <option value="60bar">Matalapainemittari 0–60 bar</option>
-                <option value="400bar">Korkeapainemittari 0–400 bar</option>
-                <option value="clamp">Virtapihti (DC mA)</option>
+              <select class="tbl-in gauge-sel" id="sel_a4" onchange="verifyGauge('a4', '60bar')">
+                <option value="" data-i18n="opt_choose">-- Valitse mittari --</option>
+                <option value="60bar" data-i18n="opt_60">Matalapainemittari 0–60 bar</option>
+                <option value="400bar" data-i18n="opt_400">Korkeapainemittari 0–400 bar</option>
+                <option value="clamp" data-i18n="opt_clamp">Virtapihti (DC mA)</option>
               </select>
             </td>
             <td id="res_a4"><span class="status-pill pill-wait">Odottaa valintaa</span></td>
           </tr>
           <tr>
             <td><strong>Pi1 / Pi2</strong></td>
-            <td>NFC-ohjaussignaalipaine</td>
+            <td data-i18n="t2_r4_part">NFC-ohjaussignaalipaine</td>
             <td>4 – 32 bar</td>
             <td>
-              <select class="tbl-in" id="sel_pi" onchange="verifyGauge('pi', '60bar')">
-                <option value="">-- Valitse mittari --</option>
-                <option value="60bar">Matalapainemittari 0–60 bar</option>
-                <option value="400bar">Korkeapainemittari 0–400 bar</option>
-                <option value="clamp">Virtapihti (DC mA)</option>
+              <select class="tbl-in gauge-sel" id="sel_pi" onchange="verifyGauge('pi', '60bar')">
+                <option value="" data-i18n="opt_choose">-- Valitse mittari --</option>
+                <option value="60bar" data-i18n="opt_60">Matalapainemittari 0–60 bar</option>
+                <option value="400bar" data-i18n="opt_400">Korkeapainemittari 0–400 bar</option>
+                <option value="clamp" data-i18n="opt_clamp">Virtapihti (DC mA)</option>
               </select>
             </td>
             <td id="res_pi"><span class="status-pill pill-wait">Odottaa valintaa</span></td>
           </tr>
           <tr>
             <td><strong>Psv (Kela)</strong></td>
-            <td>EPPR-proportionaalimagneetin ohjausvirta</td>
+            <td data-i18n="t2_r5_part">EPPR-proportionaalimagneetin ohjausvirta</td>
             <td>150 – 600 mA</td>
             <td>
-              <select class="tbl-in" id="sel_psv" onchange="verifyGauge('psv', 'clamp')">
-                <option value="">-- Valitse mittari --</option>
-                <option value="60bar">Matalapainemittari 0–60 bar</option>
-                <option value="400bar">Korkeapainemittari 0–400 bar</option>
-                <option value="clamp">Virtapihti (DC mA)</option>
+              <select class="tbl-in gauge-sel" id="sel_psv" onchange="verifyGauge('psv', 'clamp')">
+                <option value="" data-i18n="opt_choose">-- Valitse mittari --</option>
+                <option value="60bar" data-i18n="opt_60">Matalapainemittari 0–60 bar</option>
+                <option value="400bar" data-i18n="opt_400">Korkeapainemittari 0–400 bar</option>
+                <option value="clamp" data-i18n="opt_clamp">Virtapihti (DC mA)</option>
               </select>
             </td>
             <td id="res_psv"><span class="status-pill pill-wait">Odottaa valintaa</span></td>
@@ -370,16 +395,16 @@
   <section id="tab3" class="tab-content">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="border:none; margin:0;">Vaihe 3: Kaksoispumpun ISO 1219-1 -hydrauliikkakaavio (FRONT / REAR)</h2>
+        <h2 style="border:none; margin:0;" data-i18n="t3_h2">Vaihe 3: Kaksoispumpun ISO 1219-1 -hydrauliikkakaavio (FRONT / REAR)</h2>
         <div style="display:flex; flex-wrap:wrap; gap:6px;">
-          <button class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="highlightSchematic('all')">Näytä koko kaavio</button>
-          <button class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem; border-color:#22c55e; color:#4ade80;" onclick="highlightSchematic('pilot')">1. Esiohjaus (40k / a3)</button>
-          <button class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem; border-color:#a855f7; color:#c084fc;" onclick="highlightSchematic('eppr')">2. EPPR-säätö (Psv / a4)</button>
-          <button class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem; border-color:#38bdf8; color:#38bdf8;" onclick="highlightSchematic('nfc')">3. NFC-ohjaus (Pi1 / Pi2)</button>
-          <button class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem; border-color:#ef4444; color:#f87171;" onclick="highlightSchematic('power')">4. Vakioteho (A1+A2 / a1,a2)</button>
+          <button class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem;" data-i18n="sch_btn_all" onclick="highlightSchematic('all')">Näytä koko kaavio</button>
+          <button class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem; border-color:#22c55e; color:#4ade80;" data-i18n="sch_btn_pilot" onclick="highlightSchematic('pilot')">1. Esiohjaus (40k / a3)</button>
+          <button class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem; border-color:#a855f7; color:#c084fc;" data-i18n="sch_btn_eppr" onclick="highlightSchematic('eppr')">2. EPPR-säätö (Psv / a4)</button>
+          <button class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem; border-color:#38bdf8; color:#38bdf8;" data-i18n="sch_btn_nfc" onclick="highlightSchematic('nfc')">3. NFC-ohjaus (Pi1 / Pi2)</button>
+          <button class="btn btn-secondary" style="padding:5px 10px; font-size:0.8rem; border-color:#ef4444; color:#f87171;" data-i18n="sch_btn_power" onclick="highlightSchematic('power')">4. Vakioteho (A1+A2 / a1,a2)</button>
         </div>
       </div>
-      <p style="font-size:0.88rem; color:var(--muted); margin-top:6px;">Klikkaa yllä olevia piiripainikkeita korostaaksesi signaali- ja painelinjojen kulun. Kaavio vastaa K3V-sarjan kaksoispumpun rakennetta (FRONT / REAR -säätimet, 40k esiohjauspumppu, 500k paineanturit, Psv-EPPR ja Pi1/Pi2-NFC).</p>
+      <p style="font-size:0.88rem; color:var(--muted); margin-top:6px;" data-i18n="t3_intro">Klikkaa yllä olevia piiripainikkeita korostaaksesi signaali- ja painelinjojen kulun. Kaavio vastaa K3V-sarjan kaksoispumpun rakennetta (FRONT / REAR -säätimet, 40k esiohjauspumppu, 500k paineanturit, Psv-EPPR ja Pi1/Pi2-NFC).</p>
 
       <div id="schemInfoBox" class="pokayoke-box" style="margin-bottom:10px;">
         <strong>Koko järjestelmä:</strong> Pääpumput (FRONT &amp; REAR) syöttävät päälinjoja <strong>A1</strong> ja <strong>A2</strong>. Esiohjauspumppu (<strong>40k</strong>) syöttää 40 bar paineen linjaan <strong>A3 / a3</strong> sekä EPPR-venttiilille (<strong>Psv / a4</strong>).
@@ -388,12 +413,12 @@
       <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px 14px; margin-bottom:12px; font-size:0.86rem;">
         <div style="display:flex; flex-wrap:wrap; gap:14px;">
           <span><strong>A1/A2:</strong> <span id="live_p_a1" style="color:#f87171; font-weight:700;">165 bar</span></span>
-          <span><strong>a3 (Esiohjaus):</strong> <span id="live_p_a3" style="color:#4ade80; font-weight:700;">40,0 bar</span></span>
+          <span><strong data-i18n="live_lbl_a3">a3 (Esiohjaus):</strong> <span id="live_p_a3" style="color:#4ade80; font-weight:700;">40,0 bar</span></span>
           <span><strong>a4 (EPPR):</strong> <span id="live_p_a4" style="color:#c084fc; font-weight:700;">4,8 bar</span></span>
           <span><strong>Pi1 (NFC):</strong> <span id="live_p_pi1" style="color:#38bdf8; font-weight:700;">5,2 bar</span></span>
-          <span><strong>Tuotto Q:</strong> <span id="live_q_p1" style="color:#fbbf24; font-weight:700;">151 l/min</span></span>
+          <span><strong data-i18n="live_lbl_q">Tuotto Q:</strong> <span id="live_q_p1" style="color:#fbbf24; font-weight:700;">151 l/min</span></span>
         </div>
-        <button class="btn btn-secondary" style="padding:4px 10px; font-size:0.8rem;" onclick="openTab('tab4', document.querySelectorAll('.tab-btn')[3])">Muuta kuormaa Vaiheessa 4 →</button>
+        <button class="btn btn-secondary" style="padding:4px 10px; font-size:0.8rem;" data-i18n="btn_goto_step4" onclick="openTab('tab4', document.querySelectorAll('.tab-btn')[3])">Muuta kuormaa Vaiheessa 4 →</button>
       </div>
 
       <svg id="isoSchematicSvg" viewBox="0 0 1060 660" width="100%" height="620">
@@ -676,55 +701,55 @@
   <!-- VÄLILEHTI 4: PUMPPUPENKKI & REALISTINEN KAIVINKONE -->
   <section id="tab4" class="tab-content">
     <div class="card no-print">
-      <h2>Vaihe 4: Interaktiivinen Pumppupenkki, P–Q-ominaiskäyrä &amp; Kaivinkoneen nostosimulaatio</h2>
+      <h2 data-i18n="t4_h2">Vaihe 4: Interaktiivinen Pumppupenkki, P–Q-ominaiskäyrä &amp; Kaivinkoneen nostosimulaatio</h2>
       <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-        <button class="btn btn-ok" onclick="loadScenario('normal')">Normaali (Tehdasasetus)</button>
-        <button class="btn btn-warn" onclick="loadScenario('fault_power')">Vika 1: Vakioteho liian matala</button>
-        <button class="btn btn-warn" onclick="loadScenario('fault_nfc')">Vika 2: NFC-kara jumissa (30 bar)</button>
-        <button class="btn btn-warn" onclick="loadScenario('fault_eppr')">Vika 3: EPPR-virta jumissa (580 mA)</button>
-        <button class="btn btn-warn" onclick="loadScenario('fault_pilot')">Vika 4: Esiohjauspaine matala (28 bar)</button>
+        <button class="btn btn-ok" data-i18n="sc_norm" onclick="loadScenario('normal')">Normaali (Tehdasasetus)</button>
+        <button class="btn btn-warn" data-i18n="sc_f1" onclick="loadScenario('fault_power')">Vika 1: Vakioteho liian matala</button>
+        <button class="btn btn-warn" data-i18n="sc_f2" onclick="loadScenario('fault_nfc')">Vika 2: NFC-kara jumissa (30 bar)</button>
+        <button class="btn btn-warn" data-i18n="sc_f3" onclick="loadScenario('fault_eppr')">Vika 3: EPPR-virta jumissa (580 mA)</button>
+        <button class="btn btn-warn" data-i18n="sc_f4" onclick="loadScenario('fault_pilot')">Vika 4: Esiohjauspaine matala (28 bar)</button>
       </div>
 
       <div class="grid-2">
         <div style="background:#0f172a; padding:14px; border-radius:8px; border:1px solid #334155;">
-          <h3>Ohjaus- ja säätöparametrit</h3>
+          <h3 data-i18n="t4_params_h3">Ohjaus- ja säätöparametrit</h3>
           <div class="slider-row">
-            <label><span>Ohjausvivun poikkeama (Kaivinkoneen nosto)</span><span id="lbl_lever">100 %</span></label>
+            <label><span data-i18n="sl_lever">Ohjausvivun poikkeama (Kaivinkoneen nosto)</span><span id="lbl_lever">100 %</span></label>
             <input type="range" id="in_lever" min="0" max="100" value="100" oninput="updateSim()">
           </div>
           <div class="slider-row">
-            <label><span>Kuormituspaine a1 (Nostosylinteri)</span><span id="lbl_load">165 bar</span></label>
+            <label><span data-i18n="sl_load">Kuormituspaine a1 (Nostosylinteri)</span><span id="lbl_load">165 bar</span></label>
             <input type="range" id="in_load" min="30" max="320" value="165" oninput="updateSim()">
           </div>
           <div class="slider-row">
-            <label><span>Vakiotehosäätö (Ruuvit 4a/4b)</span><span id="lbl_power">100 % (121 bar)</span></label>
+            <label><span data-i18n="sl_power">Vakiotehosäätö (Ruuvit 4a/4b)</span><span id="lbl_power">100 % (121 bar)</span></label>
             <input type="range" id="in_power" min="60" max="125" value="100" oninput="updateSim()">
           </div>
           <div class="slider-row">
-            <label><span>EPPR-kelan virta Psv (ECU)</span><span id="lbl_eppr">220 mA</span></label>
+            <label><span data-i18n="sl_eppr">EPPR-kelan virta Psv (ECU)</span><span id="lbl_eppr">220 mA</span></label>
             <input type="range" id="in_eppr" min="150" max="600" value="220" oninput="updateSim()">
           </div>
           <div class="slider-row">
-            <label><span>Esiohjauspaine a3 (Ruuvi 1)</span><span id="lbl_pilot">40 bar</span></label>
+            <label><span data-i18n="sl_pilot">Esiohjauspaine a3 (Ruuvi 1)</span><span id="lbl_pilot">40 bar</span></label>
             <input type="range" id="in_pilot" min="20" max="48" value="40" oninput="updateSim()">
           </div>
           <div class="slider-row">
-            <label><span>NFC-taitepiste (Ruuvi 3)</span><span id="lbl_nfc_set">10,0 bar</span></label>
+            <label><span data-i18n="sl_nfc">NFC-taitepiste (Ruuvi 3)</span><span id="lbl_nfc_set">10,0 bar</span></label>
             <input type="range" id="in_nfc_set" min="6" max="18" step="0.5" value="10" oninput="updateSim()">
           </div>
 
           <div style="display:flex; gap:10px; margin-top:12px;">
-            <button class="btn" onclick="triggerBoomCycle()">Käynnistä nostopuomin testisykli</button>
-            <button class="btn btn-secondary" onclick="resetBoom()">Nollaa puomi</button>
+            <button class="btn" data-i18n="btn_boom_start" onclick="triggerBoomCycle()">Käynnistä nostopuomin testisykli</button>
+            <button class="btn btn-secondary" data-i18n="btn_boom_reset" onclick="resetBoom()">Nollaa puomi</button>
           </div>
         </div>
 
         <div>
           <div class="kpi-grid">
-            <div class="kpi"><div class="val" id="kpi_q">168 l/min</div><div class="lbl">Tilavuusvirta Q (P1)</div></div>
-            <div class="kpi"><div class="val" id="kpi_pi">5,2 bar</div><div class="lbl">NFC-paine Pi1</div></div>
-            <div class="kpi"><div class="val" id="kpi_a4">4,8 bar</div><div class="lbl">EPPR-paine a4</div></div>
-            <div class="kpi"><div class="val" id="kpi_time">3,74 s</div><div class="lbl">Nostoaika (0→100 %)</div></div>
+            <div class="kpi"><div class="val" id="kpi_q">168 l/min</div><div class="lbl" data-i18n="kpi_q_lbl">Tilavuusvirta Q (P1)</div></div>
+            <div class="kpi"><div class="val" id="kpi_pi">5,2 bar</div><div class="lbl" data-i18n="kpi_pi_lbl">NFC-paine Pi1</div></div>
+            <div class="kpi"><div class="val" id="kpi_a4">4,8 bar</div><div class="lbl" data-i18n="kpi_a4_lbl">EPPR-paine a4</div></div>
+            <div class="kpi"><div class="val" id="kpi_time">3,74 s</div><div class="lbl" data-i18n="kpi_t_lbl">Nostoaika (0→100 %)</div></div>
           </div>
 
           <canvas id="pqCanvas" width="560" height="220" style="margin-bottom:12px;"></canvas>
@@ -738,81 +763,81 @@
   <section id="tab5" class="tab-content">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-        <h2 style="border:none; margin:0;">Vaihe 5: Kaksoispumpun 0-virhe-mittauspöytäkirja</h2>
-        <button class="btn no-print" onclick="window.print()">Tulosta / Tallenna PDF</button>
+        <h2 style="border:none; margin:0;" data-i18n="t5_h2">Vaihe 5: Kaksoispumpun 0-virhe-mittauspöytäkirja</h2>
+        <button class="btn no-print" data-i18n="btn_print" onclick="window.print()">Tulosta / Tallenna PDF</button>
       </div>
-      <p style="font-size:0.88rem; color:var(--muted);">Täytä mittaustulokset työpisteellä. Järjestelmä tarkistaa automaattisesti toleranssit (0-virhekriteeri).</p>
+      <p style="font-size:0.88rem; color:var(--muted);" data-i18n="t5_intro">Täytä mittaustulokset työpisteellä. Järjestelmä tarkistaa automaattisesti toleranssit (0-virhekriteeri).</p>
 
       <div class="grid-3" style="margin-bottom:12px;">
-        <div><label>Opiskelija / Asentaja:</label><input class="tbl-in" type="text" placeholder="Etunimi Sukunimi"></div>
-        <div><label>Kone / Pumppuyksikkö:</label><input class="tbl-in" type="text" value="K3V112DT / Kaksoispumppu"></div>
-        <div><label>Öljyn lämpötila (°C) &amp; rpm:</label><input class="tbl-in" type="text" placeholder="esim. 51 °C / 1900 rpm"></div>
+        <div><label data-i18n="f_student">Opiskelija / Asentaja:</label><input class="tbl-in" id="inp_student" type="text" placeholder="Etunimi Sukunimi"></div>
+        <div><label data-i18n="f_machine">Kone / Pumppuyksikkö:</label><input class="tbl-in" id="inp_machine" type="text" value="K3V112DT / Tandem Pump"></div>
+        <div><label data-i18n="f_temp">Öljyn lämpötila (°C) &amp; rpm:</label><input class="tbl-in" id="inp_temp" type="text" placeholder="esim. 51 °C / 1900 rpm"></div>
       </div>
 
       <table>
         <thead>
           <tr>
-            <th>Mittauskohde</th>
-            <th>Nippa / Sijainti</th>
-            <th>Ohjearvo &amp; Toleranssi</th>
-            <th>Mitattu arvo</th>
-            <th>Tila (0-virhe)</th>
+            <th data-i18n="t5_th1">Mittauskohde</th>
+            <th data-i18n="t5_th2">Nippa / Sijainti</th>
+            <th data-i18n="t5_th3">Ohjearvo &amp; Toleranssi</th>
+            <th data-i18n="t5_th4">Mitattu arvo</th>
+            <th data-i18n="t5_th5">Tila (0-virhe)</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>1. Esiohjauspaine</td>
+            <td data-i18n="t5_r1">1. Esiohjauspaine</td>
             <td>a3 (0–60 bar)</td>
             <td>40,0 ± 1,0 bar</td>
-            <td><input class="tbl-in" type="number" step="0.1" oninput="evalRow(this, 39.0, 41.0, 'st_1')"></td>
+            <td><input class="tbl-in eval-in" id="ev_1" type="number" step="0.1" oninput="evalRow(this, 39.0, 41.0, 'st_1')"></td>
             <td id="st_1"><span class="status-pill pill-wait">Avoin</span></td>
           </tr>
           <tr>
-            <td>2. EPPR-ohjausvirta (Teho)</td>
-            <td>Psv (Virtapihti)</td>
+            <td data-i18n="t5_r2">2. EPPR-ohjausvirta (Teho)</td>
+            <td data-i18n="t5_r2_loc">Psv (Virtapihti)</td>
             <td>150 – 250 mA</td>
-            <td><input class="tbl-in" type="number" step="1" oninput="evalRow(this, 150, 250, 'st_2')"></td>
+            <td><input class="tbl-in eval-in" id="ev_2" type="number" step="1" oninput="evalRow(this, 150, 250, 'st_2')"></td>
             <td id="st_2"><span class="status-pill pill-wait">Avoin</span></td>
           </tr>
           <tr>
-            <td>3. EPPR-ohjauspaine</td>
+            <td data-i18n="t5_r3">3. EPPR-ohjauspaine</td>
             <td>a4 (0–60 bar)</td>
             <td>1,0 – 7,0 bar</td>
-            <td><input class="tbl-in" type="number" step="0.1" oninput="evalRow(this, 1.0, 7.0, 'st_3')"></td>
+            <td><input class="tbl-in eval-in" id="ev_3" type="number" step="0.1" oninput="evalRow(this, 1.0, 7.0, 'st_3')"></td>
             <td id="st_3"><span class="status-pill pill-wait">Avoin</span></td>
           </tr>
           <tr>
-            <td>4. NFC-paine (Vipu keskellä)</td>
+            <td data-i18n="t5_r4">4. NFC-paine (Vipu keskellä)</td>
             <td>Pi1 / Pi2 (0–60 bar)</td>
             <td>30,0 – 34,0 bar</td>
-            <td><input class="tbl-in" type="number" step="0.1" oninput="evalRow(this, 30.0, 34.0, 'st_4')"></td>
+            <td><input class="tbl-in eval-in" id="ev_4" type="number" step="0.1" oninput="evalRow(this, 30.0, 34.0, 'st_4')"></td>
             <td id="st_4"><span class="status-pill pill-wait">Avoin</span></td>
           </tr>
           <tr>
-            <td>5. NFC-paine (Vipu täydellä)</td>
+            <td data-i18n="t5_r5">5. NFC-paine (Vipu täydellä)</td>
             <td>Pi1 / Pi2 (0–60 bar)</td>
             <td>4,0 – 6,5 bar</td>
-            <td><input class="tbl-in" type="number" step="0.1" oninput="evalRow(this, 4.0, 6.5, 'st_5')"></td>
+            <td><input class="tbl-in eval-in" id="ev_5" type="number" step="0.1" oninput="evalRow(this, 4.0, 6.5, 'st_5')"></td>
             <td id="st_5"><span class="status-pill pill-wait">Avoin</span></td>
           </tr>
           <tr>
-            <td>6. Pääpaine (Varoventtiili / Kuorma)</td>
+            <td data-i18n="t5_r6">6. Pääpaine (Varoventtiili / Kuorma)</td>
             <td>a1 / a2 (0–400 bar)</td>
             <td>340 – 355 bar</td>
-            <td><input class="tbl-in" type="number" step="1" oninput="evalRow(this, 340, 355, 'st_6')"></td>
+            <td><input class="tbl-in eval-in" id="ev_6" type="number" step="1" oninput="evalRow(this, 340, 355, 'st_6')"></td>
             <td id="st_6"><span class="status-pill pill-wait">Avoin</span></td>
           </tr>
           <tr>
-            <td>7. Nostopuomin liikeaika (0→100 %)</td>
-            <td>Sekuntikello (1900 rpm)</td>
+            <td data-i18n="t5_r7">7. Nostopuomin liikeaika (0→100 %)</td>
+            <td data-i18n="t5_r7_loc">Sekuntikello (1900 rpm)</td>
             <td>3,60 – 3,90 s</td>
-            <td><input class="tbl-in" type="number" step="0.01" oninput="evalRow(this, 3.60, 3.90, 'st_7')"></td>
+            <td><input class="tbl-in eval-in" id="ev_7" type="number" step="0.01" oninput="evalRow(this, 3.60, 3.90, 'st_7')"></td>
             <td id="st_7"><span class="status-pill pill-wait">Avoin</span></td>
           </tr>
         </tbody>
       </table>
 
-      <div class="pokayoke-box" style="margin-top:14px;">
+      <div class="pokayoke-box" style="margin-top:14px;" data-i18n="t5_signoff">
         <strong>0-virhekuittaus:</strong> Kaikkien 7 mittauskohdan on oltava vihreällä (HYVÄKSYTTY) ennen koneen luovuttamista tuotantoon. Jos yksikin arvo poikkeaa toleranssista, palauta säätöjärjestys vaiheeseen 1 → 4.
       </div>
     </div>
@@ -820,7 +845,262 @@
 </main>
 
 <script>
-// Välilehtien vaihto
+let currentLang = 'fi';
+let activeCircuit = 'all';
+
+const I18N = {
+  fi: {
+    page_title: 'Kaksoispumpun Pokayoke-simulaattori',
+    app_title: 'KAKSOISPUMPUN POKAYOKE-SIMULAATTORI',
+    app_subtitle: 'Negatiivinen virtausohjaus (NFC) • Vakiotehosäätö (P1+P2) • EPPR-venttiili (Psv) • 0-virheajattelu',
+    tab1_btn: '1. Pokayoke & Esiehdot',
+    tab2_btn: '2. Mittausnipat & Turva',
+    tab3_btn: '3. Hydrauliikkakaavio & Säätö',
+    tab4_btn: '4. Pumppupenkki & Kaivinkone',
+    tab5_btn: '5. 0-virhe-mittauspöytäkirja',
+    t1_h2: 'Vaihe 1: Työturvallisuus & Käyttöolosuhteiden lukitus (Pokayoke)',
+    t1_intro: 'Ennen yhtäkään paineen, virran tai nostopuomin liikeajan mittausta järjestelmän perusedellytysten on oltava kunnossa. Kylmä öljy tai väärä moottorin kierrosluku vääristää mittaustulokset täysin.',
+    pk_1: '<strong>1. Öljyn lämpötila vakautettu:</strong> Hydrauliöljyn lämpötila on <strong>50 ± 5 °C</strong> (viskositeetti vakioitu).',
+    pk_2: '<strong>2. Polttomoottorin kierrosluku lukittu:</strong> Tehomoodi päällä, kierrosluku tarkistettu <strong>1900 rpm</strong> (ei kuormitusta).',
+    pk_3: '<strong>3. Kone tuettu ja työalue varmistettu:</strong> Puomin liikerata on esteetön ja hätäseis-kytkimen sijainti on tiedossa.',
+    pk_4: '<strong>4. Mittalaitteiden kalibrointi ja mitta-alueet tarkistettu:</strong> Käytössä 0–60 bar matalapainemittari, 0–400 bar korkeapainemittari, virtapihti (mA) ja sekuntikello.',
+    pk_badge_wait: 'Pokayoke: {done}/4 valmis',
+    pk_badge_ok: 'Pokayoke: VALMIS (4/4)',
+    pk_fb_wait: 'Suoritettu {done}/4 esitarkastusta. Kaikki 4 kohtaa vaaditaan ennen mittausta.',
+    pk_fb_ok: '<strong>POKAYOKE VALMIS (4/4):</strong> Käyttöolosuhteet ja mittalaitteet on varmistettu. Voit siirtyä välilehdille 2–5.',
+    t1_theory_h2: 'Kaksoispumpun toimintaperiaate (NFC + Vakioteho + EPPR)',
+    t1_theory_p: 'Työkoneen aksiaalimäntäkaksoispumppu (P1 & P2) yhdistää kolme päällekkäistä säätöjärjestelmää:',
+    t1_li1: '<strong>Negatiivinen virtausohjaus (NFC, Pi1 / Pi2):</strong> Kun ohjausvivut ovat keskiasennossa, avoimen keskiasennon ohivirtauskanavan kuristimelle syntyy korkea NFC-signaalipaine (~32 bar), joka kääntää pumpun minimituotolle (40 l/min) energian säästämiseksi. Kun vipua vedetään, ohivirtaus sulkeutuu, Pi-paine laskee (&lt; 10 bar) ja pumppu kääntyy maksimituotolle (216 l/min).',
+    t1_li2: '<strong>Vakiotehosäätö (Ristikkäistunnistus a1 + a2):</strong> Molempien pumppujen työpaineet summautuvat säätömännälle. Kun kokonaisteho lähestyy dieselmoottorin rajaa (taitepiste 121 bar), vakiotehojousi pienentää vinolevyn kulmaa hyperbolisesti (P × Q = vakio), jotta moottori ei sammu.',
+    t1_li3: '<strong>Sähköhydraulinen tehonrajoitus (EPPR-venttiili, Psv / a4):</strong> Koneen ohjainyksikkö (ECU) säätää suhteellisen magneettiventtiilin virtaa (150–600 mA), joka tuottaa tehonrajoituspaineen a4 (1–32 bar) työmoodin ja moottorin kuormituksen mukaan.',
+    t2_h2: 'Vaihe 2: Mittausnippojen tunnistus ja mittarin valinta (Pokayoke-harjoitus)',
+    t2_intro: 'Valitse oikea mittaväline jokaiseen mittauspisteeseen. <strong>Huomioi Pokayoke-sääntö:</strong> Matalapainemittarin (0–60 bar) kytkeminen korkeapainelinjaan (a1/a2) rikkoo mittarin välittömästi!',
+    t2_th1: 'Mittausnippa',
+    t2_th2: 'Järjestelmän osa',
+    t2_th3: 'Odotettu arvoalue',
+    t2_th4: 'Valitse kytkettävä mittaväline',
+    t2_th5: 'Pokayoke-tarkastus',
+    t2_r1_part: 'Pääpumppujen P1 & P2 työpaineet',
+    t2_r2_part: 'Esiohjauspaine (Pilot pressure)',
+    t2_r3_part: 'EPPR-venttiilin ohjauspaine',
+    t2_r4_part: 'NFC-ohjaussignaalipaine',
+    t2_r5_part: 'EPPR-proportionaalimagneetin ohjausvirta',
+    opt_choose: '-- Valitse mittari --',
+    opt_60: 'Matalapainemittari 0–60 bar',
+    opt_400: 'Korkeapainemittari 0–400 bar',
+    opt_clamp: 'Virtapihti (DC mA)',
+    g_wait: 'Odottaa valintaa',
+    g_ok: 'OIKEA MITTARI (OK)',
+    g_danger_60: 'VAARA! 60 bar mittari hajoaa!',
+    g_wrong: 'Väärä mitta-alue / väline',
+    g_sum_wait: 'Oikein valittu: {ok}/5 mittauspistettä.',
+    g_sum_ok: '<strong>0-VIRHE KYTKENTÄ (5/5):</strong> Kaikki mittarit on valittu oikeille paine- ja virta-alueille!',
+    t3_h2: 'Vaihe 3: Kaksoispumpun ISO 1219-1 -hydrauliikkakaavio (FRONT / REAR)',
+    sch_btn_all: 'Näytä koko kaavio',
+    sch_btn_pilot: '1. Esiohjaus (40k / a3)',
+    sch_btn_eppr: '2. EPPR-säätö (Psv / a4)',
+    sch_btn_nfc: '3. NFC-ohjaus (Pi1 / Pi2)',
+    sch_btn_power: '4. Vakioteho (A1+A2 / a1,a2)',
+    t3_intro: 'Klikkaa yllä olevia piiripainikkeita korostaaksesi signaali- ja painelinjojen kulun. Kaavio vastaa K3V-sarjan kaksoispumpun rakennetta (FRONT / REAR -säätimet, 40k esiohjauspumppu, 500k paineanturit, Psv-EPPR ja Pi1/Pi2-NFC).',
+    live_lbl_a3: 'a3 (Esiohjaus):',
+    live_lbl_q: 'Tuotto Q:',
+    btn_goto_step4: 'Muuta kuormaa Vaiheessa 4 →',
+    sch_all: '<strong>Koko järjestelmä:</strong> Pääpumput P1 (FRONT) ja P2 (REAR) syöttävät päälinjoja <strong>A1</strong> ja <strong>A2</strong>. Esiohjauspumppu (<strong>40k</strong>) tuottaa 40 bar paineen linjaan <strong>A3 / a3</strong> sekä EPPR-venttiilille (<strong>Psv / a4</strong>).',
+    sch_pilot: '<strong>1. Esiohjauspiiri (Vihreä, 40k → A3 / a3):</strong> Hammaspyöräpumppu 40k imee linjasta B3 ja tuottaa suodattimen ja 40 bar rajoitusventtiilin kautta esiohjauspaineen linjoihin A3 ja a3.',
+    sch_eppr: '<strong>2. Sähköhydraulinen tehonrajoitus (Violetti, Psv → a4):</strong> ECU ohjaa proportionaalikelaa Psv (150–600 mA), joka muuttaa a3-paineesta tehonrajoituspaineen <strong>a4 (1–32 bar)</strong> molempien säätimien porrasmännille.',
+    sch_nfc: '<strong>3. Negatiivinen virtausohjaus (Sininen, ps1/Pi1 & ps2/Pi2):</strong> Suuntaventtiililohkon ohivirtauslinjoista tuleva signaalipaine Pi1/Pi2 ohjaa alempaa porrasmäntää: korkea paine (~32 bar) → Q_min, matala paine (&lt;10 bar) → Q_max.',
+    sch_power: '<strong>4. Vakiotehosäätö & Ristikkäistunnistus (Punainen, A1+A2 / a1, a2):</strong> Molempien pumppujen paineet (A1 ja A2, 500k anturit a1/a2) summautuvat ylemmille porrasmännille ja pienentävät tuottoa hyperbolisesti taitepisteen (121 bar) jälkeen.',
+    t4_h2: 'Vaihe 4: Interaktiivinen Pumppupenkki, P–Q-ominaiskäyrä & Kaivinkoneen nostosimulaatio',
+    sc_norm: 'Normaali (Tehdasasetus)',
+    sc_f1: 'Vika 1: Vakioteho liian matala',
+    sc_f2: 'Vika 2: NFC-kara jumissa (30 bar)',
+    sc_f3: 'Vika 3: EPPR-virta jumissa (580 mA)',
+    sc_f4: 'Vika 4: Esiohjauspaine matala (28 bar)',
+    t4_params_h3: 'Ohjaus- ja säätöparametrit',
+    sl_lever: 'Ohjausvivun poikkeama (Kaivinkoneen nosto)',
+    sl_load: 'Kuormituspaine a1 (Nostosylinteri)',
+    sl_power: 'Vakiotehosäätö (Ruuvit 4a/4b)',
+    sl_eppr: 'EPPR-kelan virta Psv (ECU)',
+    sl_pilot: 'Esiohjauspaine a3 (Ruuvi 1)',
+    sl_nfc: 'NFC-taitepiste (Ruuvi 3)',
+    btn_boom_start: 'Käynnistä nostopuomin testisykli',
+    btn_boom_reset: 'Nollaa puomi',
+    kpi_q_lbl: 'Tilavuusvirta Q (P1)',
+    kpi_pi_lbl: 'NFC-paine Pi1',
+    kpi_a4_lbl: 'EPPR-paine a4',
+    kpi_t_lbl: 'Nostoaika (0→100 %)',
+    cvs_op_pt: 'Toimintapiste: {p} bar / {q} l/min',
+    cvs_stroke: 'Nostosylinterin isku: ',
+    t5_h2: 'Vaihe 5: Kaksoispumpun 0-virhe-mittauspöytäkirja',
+    btn_print: 'Tulosta / Tallenna PDF',
+    t5_intro: 'Täytä mittaustulokset työpisteellä. Järjestelmä tarkistaa automaattisesti toleranssit (0-virhekriteeri).',
+    f_student: 'Opiskelija / Asentaja:',
+    ph_student: 'Etunimi Sukunimi',
+    f_machine: 'Kone / Pumppuyksikkö:',
+    f_temp: 'Öljyn lämpötila (°C) & rpm:',
+    ph_temp: 'esim. 51 °C / 1900 rpm',
+    t5_th1: 'Mittauskohde',
+    t5_th2: 'Nippa / Sijainti',
+    t5_th3: 'Ohjearvo & Toleranssi',
+    t5_th4: 'Mitattu arvo',
+    t5_th5: 'Tila (0-virhe)',
+    t5_r1: '1. Esiohjauspaine',
+    t5_r2: '2. EPPR-ohjausvirta (Teho)',
+    t5_r2_loc: 'Psv (Virtapihti)',
+    t5_r3: '3. EPPR-ohjauspaine',
+    t5_r4: '4. NFC-paine (Vipu keskellä)',
+    t5_r5: '5. NFC-paine (Vipu täydellä)',
+    t5_r6: '6. Pääpaine (Varoventtiili / Kuorma)',
+    t5_r7: '7. Nostopuomin liikeaika (0→100 %)',
+    t5_r7_loc: 'Sekuntikello (1900 rpm)',
+    ev_open: 'Avoin',
+    ev_pass: 'HYVÄKSYTTY',
+    ev_fail: 'HYLÄTTY (Säädä)',
+    t5_signoff: '<strong>0-virhekuittaus:</strong> Kaikkien 7 mittauskohdan on oltava vihreällä (HYVÄKSYTTY) ennen koneen luovuttamista tuotantoon. Jos yksikin arvo poikkeaa toleranssista, palauta säätöjärjestys vaiheeseen 1 → 4.'
+  },
+  en: {
+    page_title: 'Dual-Pump Pokayoke Simulator',
+    app_title: 'DUAL-PUMP POKAYOKE SIMULATOR',
+    app_subtitle: 'Negative Flow Control (NFC) • Constant Power (P1+P2) • EPPR Valve (Psv) • Zero-Defect Thinking',
+    tab1_btn: '1. Pokayoke & Preconditions',
+    tab2_btn: '2. Test Ports & Safety',
+    tab3_btn: '3. Hydraulic Schematic & Tuning',
+    tab4_btn: '4. Pump Test Bench & Excavator',
+    tab5_btn: '5. Zero-Defect Inspection Log',
+    t1_h2: 'Step 1: Safety & Operating Condition Lockout (Pokayoke)',
+    t1_intro: 'Before measuring any pressure, solenoid current, or boom cycle time, baseline operating conditions must be stabilized. Cold oil or incorrect engine RPM will completely distort the readings.',
+    pk_1: '<strong>1. Hydraulic oil temperature stabilized:</strong> Oil temperature is at <strong>50 ± 5 °C</strong> (standardized viscosity).',
+    pk_2: '<strong>2. Diesel engine RPM locked:</strong> Power mode active, high idle verified at <strong>1900 rpm</strong> (no load).',
+    pk_3: '<strong>3. Machine stabilized & work zone clear:</strong> Boom swing/lift path is unobstructed and E-stop location is verified.',
+    pk_4: '<strong>4. Instruments calibrated & ranges verified:</strong> 0–60 bar low-pressure gauge, 0–400 bar high-pressure gauge, DC clamp meter (mA), and stopwatch ready.',
+    pk_badge_wait: 'Pokayoke: {done}/4 ready',
+    pk_badge_ok: 'Pokayoke: READY (4/4)',
+    pk_fb_wait: 'Completed {done}/4 pre-checks. All 4 items are required before starting measurements.',
+    pk_fb_ok: '<strong>POKAYOKE COMPLETE (4/4):</strong> Operating conditions and test instruments verified. Proceed to tabs 2–5.',
+    t1_theory_h2: 'Dual-Pump Control Principles (NFC + Constant Power + EPPR)',
+    t1_theory_p: 'The axial-piston tandem pump (P1 & P2) integrates three overlapping control systems:',
+    t1_li1: '<strong>Negative Flow Control (NFC, Pi1 / Pi2):</strong> With control levers in neutral, open-center bypass flow creates a high NFC signal (~32 bar) across the bypass orifice, destroked to minimum flow (40 l/min) to save fuel. When a lever is actuated, bypass closes, Pi drops (&lt; 10 bar), and the pump upstrokes to max flow (216 l/min).',
+    t1_li2: '<strong>Constant Power Control (Cross-Sensing a1 + a2):</strong> Discharge pressures of both pumps sum on the stepped control piston. Near the engine power limit (knee point 121 bar), the power spring reduces swashplate angle hyperbolically (P × Q = constant) to prevent engine stall.',
+    t1_li3: '<strong>Electro-Hydraulic Power Shift (EPPR Valve, Psv / a4):</strong> The machine ECU modulates proportional solenoid current (150–600 mA), generating power-shift pilot pressure a4 (1–32 bar) according to work mode and engine speed droop.',
+    t2_h2: 'Step 2: Test Port Identification & Gauge Selection (Pokayoke Drill)',
+    t2_intro: 'Select the correct measurement tool for each test port. <strong>Pokayoke Rule:</strong> Connecting a low-pressure gauge (0–60 bar) to a main high-pressure port (a1/a2) will destroy the gauge immediately!',
+    t2_th1: 'Test Port',
+    t2_th2: 'System Circuit',
+    t2_th3: 'Expected Range',
+    t2_th4: 'Select Instrument to Connect',
+    t2_th5: 'Pokayoke Verification',
+    t2_r1_part: 'Main pumps P1 & P2 discharge pressure',
+    t2_r2_part: 'Pilot supply pressure',
+    t2_r3_part: 'EPPR power-shift control pressure',
+    t2_r4_part: 'NFC signal pressure',
+    t2_r5_part: 'EPPR proportional solenoid current',
+    opt_choose: '-- Select instrument --',
+    opt_60: 'Low-pressure gauge 0–60 bar',
+    opt_400: 'High-pressure gauge 0–400 bar',
+    opt_clamp: 'Clamp meter (DC mA)',
+    g_wait: 'Awaiting selection',
+    g_ok: 'CORRECT GAUGE (OK)',
+    g_danger_60: 'DANGER! 60 bar gauge will burst!',
+    g_wrong: 'Wrong range / instrument',
+    g_sum_wait: 'Correctly selected: {ok}/5 test ports.',
+    g_sum_ok: '<strong>ZERO-DEFECT CONNECTION (5/5):</strong> All instruments matched to proper pressure and current ranges!',
+    t3_h2: 'Step 3: Dual-Pump ISO 1219-1 Hydraulic Schematic (FRONT / REAR)',
+    sch_btn_all: 'Show Full Schematic',
+    sch_btn_pilot: '1. Pilot Supply (40k / a3)',
+    sch_btn_eppr: '2. EPPR Control (Psv / a4)',
+    sch_btn_nfc: '3. NFC Signal (Pi1 / Pi2)',
+    sch_btn_power: '4. Constant Power (A1+A2)',
+    t3_intro: 'Click the circuit buttons above to isolate signal and pressure paths. The schematic represents a K3V-series tandem pump (FRONT / REAR regulators, 40k pilot gear pump, 500k pressure sensors, Psv-EPPR, and Pi1/Pi2-NFC).',
+    live_lbl_a3: 'a3 (Pilot):',
+    live_lbl_q: 'Flow Q:',
+    btn_goto_step4: 'Adjust Load in Step 4 →',
+    sch_all: '<strong>Full System:</strong> Main pumps P1 (FRONT) and P2 (REAR) supply main lines <strong>A1</strong> and <strong>A2</strong>. Pilot gear pump (<strong>40k</strong>) supplies 40 bar to line <strong>A3 / a3</strong> and the EPPR valve (<strong>Psv / a4</strong>).',
+    sch_pilot: '<strong>1. Pilot Circuit (Green, 40k → A3 / a3):</strong> Gear pump 40k draws from suction line B3 and delivers 40 bar pilot pressure through the filter and relief valve to lines A3 and a3.',
+    sch_eppr: '<strong>2. Electro-Hydraulic Power Shift (Purple, Psv → a4):</strong> ECU modulates proportional coil Psv (150–600 mA), reducing a3 pressure into power-shift pressure <strong>a4 (1–32 bar)</strong> acting on both regulators.',
+    sch_nfc: '<strong>3. Negative Flow Control (Blue, ps1/Pi1 & ps2/Pi2):</strong> Center-bypass signal pressure Pi1/Pi2 acts on the lower stepped piston: high pressure (~32 bar) → Q_min, low pressure (&lt;10 bar) → Q_max.',
+    sch_power: '<strong>4. Constant Power & Cross-Sensing (Red, A1+A2 / a1, a2):</strong> Both pump pressures (A1 and A2, 500k sensors a1/a2) sum on the upper stepped pistons, reducing flow hyperbolically past the 121 bar knee point.',
+    t4_h2: 'Step 4: Interactive Pump Test Bench, P–Q Curve & Excavator Boom Lift Simulation',
+    sc_norm: 'Normal (Factory Spec)',
+    sc_f1: 'Fault 1: Constant Power Set Too Low',
+    sc_f2: 'Fault 2: NFC Spool Stuck (30 bar)',
+    sc_f3: 'Fault 3: EPPR Current Stuck (580 mA)',
+    sc_f4: 'Fault 4: Low Pilot Pressure (28 bar)',
+    t4_params_h3: 'Control & Tuning Parameters',
+    sl_lever: 'Joystick Lever Stroke (Boom Raise)',
+    sl_load: 'Load Pressure a1 (Boom Cylinder)',
+    sl_power: 'Constant Power Adj. (Screws 4a/4b)',
+    sl_eppr: 'EPPR Coil Current Psv (ECU)',
+    sl_pilot: 'Pilot Pressure a3 (Screw 1)',
+    sl_nfc: 'NFC Knee Point (Screw 3)',
+    btn_boom_start: 'Run Boom Lift Test Cycle',
+    btn_boom_reset: 'Reset Boom',
+    kpi_q_lbl: 'Flow Rate Q (P1)',
+    kpi_pi_lbl: 'NFC Pressure Pi1',
+    kpi_a4_lbl: 'EPPR Pressure a4',
+    kpi_t_lbl: 'Lift Time (0→100%)',
+    cvs_op_pt: 'Operating Point: {p} bar / {q} l/min',
+    cvs_stroke: 'Boom Cylinder Stroke: ',
+    t5_h2: 'Step 5: Dual-Pump Zero-Defect Inspection Protocol',
+    btn_print: 'Print / Save PDF',
+    t5_intro: 'Enter measured values at the test station. Tolerances are verified automatically against Zero-Defect criteria.',
+    f_student: 'Student / Technician:',
+    ph_student: 'First & Last Name',
+    f_machine: 'Machine / Pump Unit:',
+    f_temp: 'Oil Temp (°C) & Engine RPM:',
+    ph_temp: 'e.g. 51 °C / 1900 rpm',
+    t5_th1: 'Measurement Item',
+    t5_th2: 'Port / Location',
+    t5_th3: 'Target & Tolerance',
+    t5_th4: 'Measured Value',
+    t5_th5: 'Status (Zero-Defect)',
+    t5_r1: '1. Pilot Supply Pressure',
+    t5_r2: '2. EPPR Control Current (Power)',
+    t5_r2_loc: 'Psv (Clamp Meter)',
+    t5_r3: '3. EPPR Control Pressure',
+    t5_r4: '4. NFC Pressure (Lever Neutral)',
+    t5_r5: '5. NFC Pressure (Full Stroke)',
+    t5_r6: '6. Main Relief / Stall Pressure',
+    t5_r7: '7. Boom Raise Cycle Time (0→100%)',
+    t5_r7_loc: 'Stopwatch (1900 rpm)',
+    ev_open: 'Open',
+    ev_pass: 'APPROVED',
+    ev_fail: 'REJECTED (Adjust)',
+    t5_signoff: '<strong>Zero-Defect Sign-Off:</strong> All 7 measurement items must show green (APPROVED) before releasing the machine to operation. If any value is out of tolerance, repeat the tuning sequence from Step 1 → 4.'
+  }
+};
+
+function t(key) {
+  return (I18N[currentLang] && I18N[currentLang][key]) || I18N['fi'][key] || key;
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.title = t('page_title');
+  document.getElementById('btn_lang_fi').classList.toggle('active', lang === 'fi');
+  document.getElementById('btn_lang_en').classList.toggle('active', lang === 'en');
+
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (I18N[lang][k]) {
+      el.innerHTML = I18N[lang][k];
+    }
+  });
+
+  document.getElementById('inp_student').placeholder = t('ph_student');
+  document.getElementById('inp_temp').placeholder = t('ph_temp');
+
+  checkPokayoke();
+  verifyGauge('a1', '400bar');
+  verifyGauge('a3', '60bar');
+  verifyGauge('a4', '60bar');
+  verifyGauge('pi', '60bar');
+  verifyGauge('psv', 'clamp');
+  highlightSchematic(activeCircuit);
+  evalAllRows();
+  updateSim();
+}
+
 function openTab(tabId, btn) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -831,7 +1111,6 @@ function openTab(tabId, btn) {
   }
 }
 
-// Pokayoke-esitarkastus
 function checkPokayoke() {
   const checks = document.querySelectorAll('.pk-check');
   const done = Array.from(checks).filter(c => c.checked).length;
@@ -839,35 +1118,34 @@ function checkPokayoke() {
   const badge = document.getElementById('globalPokayokeStatus');
   if (done === checks.length) {
     fb.className = 'ok-box';
-    fb.innerHTML = '<strong>POKAYOKE VALMIS (4/4):</strong> Käyttöolosuhteet ja mittalaitteet on varmistettu. Voit siirtyä välilehdille 2–5.';
-    badge.textContent = 'Pokayoke: VALMIS (4/4)';
+    fb.innerHTML = t('pk_fb_ok');
+    badge.textContent = t('pk_badge_ok');
     badge.style.borderColor = '#22c55e';
     badge.style.color = '#4ade80';
   } else {
     fb.className = 'pokayoke-box';
-    fb.innerHTML = `Suoritettu ${done}/4 esitarkastusta. Kaikki 4 kohtaa vaaditaan ennen mittausta.`;
-    badge.textContent = `Pokayoke: ${done}/4 valmis`;
+    fb.innerHTML = t('pk_fb_wait').replace('{done}', done);
+    badge.textContent = t('pk_badge_wait').replace('{done}', done);
     badge.style.borderColor = '#38bdf8';
     badge.style.color = '#38bdf8';
   }
 }
 
-// Mittarinvalinnan Pokayoke-tarkistus
 const gaugeState = { a1: false, a3: false, a4: false, pi: false, psv: false };
 function verifyGauge(id, expected) {
   const val = document.getElementById('sel_' + id).value;
   const cell = document.getElementById('res_' + id);
   if (!val) {
-    cell.innerHTML = '<span class="status-pill pill-wait">Odottaa valintaa</span>';
+    cell.innerHTML = `<span class="status-pill pill-wait">${t('g_wait')}</span>`;
     gaugeState[id] = false;
   } else if (val === expected) {
-    cell.innerHTML = '<span class="status-pill pill-ok">OIKEA MITTARI (OK)</span>';
+    cell.innerHTML = `<span class="status-pill pill-ok">${t('g_ok')}</span>`;
     gaugeState[id] = true;
   } else {
     if (id === 'a1' && val === '60bar') {
-      cell.innerHTML = '<span class="status-pill pill-err">VAARA! 60 bar mittari hajoaa!</span>';
+      cell.innerHTML = `<span class="status-pill pill-err">${t('g_danger_60')}</span>`;
     } else {
-      cell.innerHTML = '<span class="status-pill pill-err">Väärä mitta-alue / väline</span>';
+      cell.innerHTML = `<span class="status-pill pill-err">${t('g_wrong')}</span>`;
     }
     gaugeState[id] = false;
   }
@@ -875,29 +1153,42 @@ function verifyGauge(id, expected) {
   const sum = document.getElementById('gaugeSummary');
   if (okCount === 5) {
     sum.className = 'ok-box';
-    sum.innerHTML = '<strong>0-VIRHE KYTKENTÄ (5/5):</strong> Kaikki mittarit on valittu oikeille paine- ja virta-alueille!';
+    sum.innerHTML = t('g_sum_ok');
   } else {
     sum.className = 'pokayoke-box';
-    sum.innerHTML = `Oikein valittu: ${okCount}/5 mittauspistettä.`;
+    sum.innerHTML = t('g_sum_wait').replace('{ok}', okCount);
   }
 }
 
-// Pöytäkirjan toleranssitarkistus
 function evalRow(input, minV, maxV, cellId) {
   const cell = document.getElementById(cellId);
   if (input.value === '') {
-    cell.innerHTML = '<span class="status-pill pill-wait">Avoin</span>';
+    cell.innerHTML = `<span class="status-pill pill-wait">${t('ev_open')}</span>`;
     return;
   }
   const v = parseFloat(input.value);
   if (v >= minV && v <= maxV) {
-    cell.innerHTML = '<span class="status-pill pill-ok">HYVÄKSYTTY</span>';
+    cell.innerHTML = `<span class="status-pill pill-ok">${t('ev_pass')}</span>`;
   } else {
-    cell.innerHTML = '<span class="status-pill pill-err">HYLÄTTY (Säädä)</span>';
+    cell.innerHTML = `<span class="status-pill pill-err">${t('ev_fail')}</span>`;
   }
 }
 
-// Vianhakuskenaariot
+function evalAllRows() {
+  const specs = [
+    ['ev_1', 39.0, 41.0, 'st_1'],
+    ['ev_2', 150, 250, 'st_2'],
+    ['ev_3', 1.0, 7.0, 'st_3'],
+    ['ev_4', 30.0, 34.0, 'st_4'],
+    ['ev_5', 4.0, 6.5, 'st_5'],
+    ['ev_6', 340, 355, 'st_6'],
+    ['ev_7', 3.60, 3.90, 'st_7']
+  ];
+  specs.forEach(([id, minV, maxV, stId]) => {
+    evalRow(document.getElementById(id), minV, maxV, stId);
+  });
+}
+
 let forceNfcStuck = false;
 function loadScenario(type) {
   forceNfcStuck = false;
@@ -920,7 +1211,6 @@ function loadScenario(type) {
   updateSim();
 }
 
-// Simulaatiolaskenta
 let boomProgress = 0.0;
 let boomAnimating = false;
 let currentBoomTime = 3.74;
@@ -953,6 +1243,11 @@ function computeFlowAtPressure(pBar, lever, powerPct, epprMa, pilotBar, nfcSet) 
   return { q: qFinal, pi: pi, a4: a4, kneeP: kneeP };
 }
 
+function fmtNum(val, dec) {
+  const s = val.toFixed(dec);
+  return currentLang === 'fi' ? s.replace('.', ',') : s;
+}
+
 function updateSim() {
   const lever = parseFloat(document.getElementById('in_lever').value);
   const loadP = parseFloat(document.getElementById('in_load').value);
@@ -966,7 +1261,7 @@ function updateSim() {
   document.getElementById('lbl_power').textContent = `${powerPct.toFixed(0)} % (${Math.round(121 * powerPct / 100)} bar)`;
   document.getElementById('lbl_eppr').textContent = epprMa.toFixed(0) + ' mA';
   document.getElementById('lbl_pilot').textContent = pilotBar.toFixed(0) + ' bar';
-  document.getElementById('lbl_nfc_set').textContent = nfcSet.toFixed(1).replace('.', ',') + ' bar';
+  document.getElementById('lbl_nfc_set').textContent = fmtNum(nfcSet, 1) + ' bar';
 
   const res = computeFlowAtPressure(loadP, lever, powerPct, epprMa, pilotBar, nfcSet);
 
@@ -974,9 +1269,9 @@ function updateSim() {
   currentBoomTime = strokeVolumeRef / Math.max(25, res.q);
 
   document.getElementById('kpi_q').textContent = Math.round(res.q) + ' l/min';
-  document.getElementById('kpi_pi').textContent = res.pi.toFixed(1).replace('.', ',') + ' bar';
-  document.getElementById('kpi_a4').textContent = res.a4.toFixed(1).replace('.', ',') + ' bar';
-  document.getElementById('kpi_time').textContent = currentBoomTime.toFixed(2).replace('.', ',') + ' s';
+  document.getElementById('kpi_pi').textContent = fmtNum(res.pi, 1) + ' bar';
+  document.getElementById('kpi_a4').textContent = fmtNum(res.a4, 1) + ' bar';
+  document.getElementById('kpi_time').textContent = fmtNum(currentBoomTime, 2) + ' s';
 
   drawPQCurve(loadP, res.q, lever, powerPct, epprMa, pilotBar, nfcSet);
   drawRealisticExcavator(boomProgress);
@@ -1040,10 +1335,10 @@ function drawPQCurve(opP, opQ, lever, powerPct, epprMa, pilotBar, nfcSet) {
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
 
   ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'left';
-  ctx.fillText(`Toimintapiste: ${Math.round(opP)} bar / ${Math.round(opQ)} l/min`, padL + 8, padT + 14);
+  const lbl = t('cvs_op_pt').replace('{p}', Math.round(opP)).replace('{q}', Math.round(opQ));
+  ctx.fillText(lbl, padL + 8, padT + 14);
 }
 
-// KAIVINKONE-PIIRROS
 function drawRealisticExcavator(progress) {
   const cvs = document.getElementById('excavatorCanvas');
   const ctx = cvs.getContext('2d');
@@ -1056,10 +1351,12 @@ function drawRealisticExcavator(progress) {
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '13px sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText('Nostosylinterin isku: ', 22, 26);
+  const strokeLbl = t('cvs_stroke');
+  ctx.fillText(strokeLbl, 22, 26);
+  const txtW = ctx.measureText(strokeLbl).width;
   ctx.fillStyle = '#38bdf8';
   ctx.font = 'bold 13px sans-serif';
-  ctx.fillText(Math.round(progress * 100) + ' %', 152, 26);
+  ctx.fillText(Math.round(progress * 100) + ' %', 24 + txtW, 26);
 
   const groundY = 228;
   ctx.fillStyle = '#334155';
@@ -1394,13 +1691,12 @@ function resetBoom() {
   updateSim();
 }
 
-// Reaaliaikainen synkronointi Vaiheen 3 ISO 1219-1 -hydrauliikkakaavioon
 function updateSchematicLive(loadP, res, pilotBar) {
   const qRound = Math.round(res.q);
   const pRound = Math.round(loadP);
-  const a3Str = pilotBar.toFixed(1).replace('.', ',');
-  const a4Str = res.a4.toFixed(1).replace('.', ',');
-  const piStr = res.pi.toFixed(1).replace('.', ',');
+  const a3Str = fmtNum(pilotBar, 1);
+  const a4Str = fmtNum(res.a4, 1);
+  const piStr = fmtNum(res.pi, 1);
 
   const elA1 = document.getElementById('live_p_a1');
   if (elA1) {
@@ -1445,16 +1741,17 @@ function updateSchematicLive(loadP, res, pilotBar) {
 }
 
 function highlightSchematic(circuit) {
+  activeCircuit = circuit;
   const info = document.getElementById('schemInfoBox');
   const groups = document.querySelectorAll('.schem-group');
-  const texts = {
-    all: '<strong>Koko järjestelmä:</strong> Pääpumput P1 (FRONT) ja P2 (REAR) syöttävät päälinjoja <strong>A1</strong> ja <strong>A2</strong>. Esiohjauspumppu (<strong>40k</strong>) tuottaa 40 bar paineen linjaan <strong>A3 / a3</strong> sekä EPPR-venttiilille (<strong>Psv / a4</strong>).',
-    pilot: '<strong>1. Esiohjauspiiri (Vihreä, 40k → A3 / a3):</strong> Hammaspyöräpumppu 40k imee linjasta B3 ja tuottaa suodattimen ja 40 bar rajoitusventtiilin kautta esiohjauspaineen linjoihin A3 ja a3.',
-    eppr: '<strong>2. Sähköhydraulinen tehonrajoitus (Violetti, Psv → a4):</strong> ECU ohjaa proportionaalikelaa Psv (150–600 mA), joka muuttaa a3-paineesta tehonrajoituspaineen <strong>a4 (1–32 bar)</strong> molempien säätimien porrasmännille.',
-    nfc: '<strong>3. Negatiivinen virtausohjaus (Sininen, ps1/Pi1 & ps2/Pi2):</strong> Suuntaventtiililohkon ohivirtauslinjoista tuleva signaalipaine Pi1/Pi2 ohjaa alempaa porrasmäntää: korkea paine (~32 bar) → Q_min, matala paine (&lt;10 bar) → Q_max.',
-    power: '<strong>4. Vakiotehosäätö & Ristikkäistunnistus (Punainen, A1+A2 / a1, a2):</strong> Molempien pumppujen paineet (A1 ja A2, 500k anturit a1/a2) summautuvat ylemmille porrasmännille ja pienentävät tuottoa hyperbolisesti taitepisteen (121 bar) jälkeen.'
+  const mapKey = {
+    all: 'sch_all',
+    pilot: 'sch_pilot',
+    eppr: 'sch_eppr',
+    nfc: 'sch_nfc',
+    power: 'sch_power'
   };
-  info.innerHTML = texts[circuit] || texts.all;
+  info.innerHTML = t(mapKey[circuit] || 'sch_all');
 
   groups.forEach(g => {
     if (circuit === 'all' || g.dataset.circuit === circuit) {
@@ -1467,7 +1764,7 @@ function highlightSchematic(circuit) {
 
 window.addEventListener('DOMContentLoaded', () => {
   boomProgress = 1.0;
-  updateSim();
+  setLang('fi');
 });
 </script>
 </body>
