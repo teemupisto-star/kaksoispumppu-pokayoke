@@ -761,9 +761,10 @@
         <h2 style="border:none; margin:0; padding:0;" data-i18n="t4_h2">Vaihe 4: P1 &amp; P2 Kaksoispumpun vianhaku- ja säätösimulaattori</h2>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
           <button class="btn btn-ok" data-i18n="sc_norm" onclick="loadScenario('normal')">Normaali (Tehdasasetus)</button>
-          <button class="btn btn-warn" data-i18n="sc_f1a" onclick="loadScenario('fault_p1_power')">Vika 1A: P1 vakioteho matala</button>
+          <button class="btn btn-warn" data-i18n="sc_f1a" onclick="loadScenario('fault_p1_power')">Vika 1: P1 vakioteho matala</button>
           <button class="btn btn-warn" data-i18n="sc_f2" onclick="loadScenario('fault_p2_nfc')">Vika 2: P2 NFC-kara jumissa</button>
           <button class="btn btn-danger" data-i18n="sc_f3" onclick="loadScenario('fault_eppr')">Vika 3: EPPR jumissa (580 mA)</button>
+          <button class="btn btn-warn" data-i18n="sc_f4" onclick="loadScenario('fault_pilot_low')">Vika 4: Esiohjauspaine matala (28 bar)</button>
         </div>
       </div>
 
@@ -1018,9 +1019,10 @@ const I18N = {
     t3_tip_body: 'Etupumpun (<strong>FRONT P1</strong>) ja takapumpun (<strong>REAR P2</strong>) säätimet ovat peilikuvia. Varmista aina kumpaa pumppua mittaat: <strong>a1 / Pi1</strong> kuuluu etupumpulle P1 (nostopuomi) ja <strong>a2 / Pi2</strong> takapumpulle P2 (kaivuuvarsi).',
     t4_h2: 'Vaihe 4: P1 &amp; P2 Kaksoispumpun vianhaku- ja säätösimulaattori',
     sc_norm: 'Normaali (Tehdasasetus)',
-    sc_f1a: 'Vika 1A: P1 vakioteho matala',
+    sc_f1a: 'Vika 1: P1 vakioteho matala',
     sc_f2: 'Vika 2: P2 NFC-kara jumissa',
     sc_f3: 'Vika 3: EPPR jumissa (580 mA)',
+    sc_f4: 'Vika 4: Esiohjauspaine matala (28 bar)',
     t4_common_h3: 'Yhteiset ohjausparametrit (Esiohjaus &amp; EPPR)',
     sl_lever: 'Ohjausvipu',
     sl_eppr: 'EPPR Psv',
@@ -1151,9 +1153,10 @@ const I18N = {
     t3_tip_body: 'Front pump (<strong>FRONT P1</strong>) and rear pump (<strong>REAR P2</strong>) regulators are mirror images. Always verify which pump you are measuring: <strong>a1 / Pi1</strong> belongs to Front P1 (boom) and <strong>a2 / Pi2</strong> belongs to Rear P2 (stick).',
     t4_h2: 'Step 4: P1 &amp; P2 Dual-Pump Troubleshooting &amp; Tuning Simulator',
     sc_norm: 'Normal (Factory Spec)',
-    sc_f1a: 'Fault 1A: P1 Power Set Low',
+    sc_f1a: 'Fault 1: P1 Power Set Low',
     sc_f2: 'Fault 2: P2 NFC Spool Stuck',
     sc_f3: 'Fault 3: EPPR Stuck (580 mA)',
+    sc_f4: 'Fault 4: Pilot Pressure Low (28 bar)',
     t4_common_h3: 'Shared Control Parameters (Pilot &amp; EPPR)',
     sl_lever: 'Joystick Lever',
     sl_eppr: 'EPPR Psv',
@@ -1362,6 +1365,9 @@ function loadScenario(type) {
   } else if (type === 'fault_eppr') {
     document.getElementById('in_eppr').value = 580;
     document.getElementById('testModeSelect').value = 'stick_both';
+  } else if (type === 'fault_pilot_low') {
+    document.getElementById('in_pilot').value = 28;
+    document.getElementById('testModeSelect').value = 'stick_both';
   } else {
     document.getElementById('testModeSelect').value = 'stick_both';
   }
@@ -1398,7 +1404,6 @@ function computeSinglePump(pActualCross, demandP, lever, powerPct, epprMa, pilot
   const leakage = (pActualCross / 350) * 8.0;
   const q = Math.max(qMin, Math.min(qNfc, qPower) - leakage);
 
-  // Vapaakierron vastapaine keskiasennossa (lever = 0 % -> ~15 bar) ja portaaton nousu kuormituspaineeseen
   const neutralBackP = 15.0 + ((q - qMin) / (qMax - qMin)) * 23.0;
   const leverFrac = lever / 100.0;
   const actP = neutralBackP + leverFrac * Math.max(0, demandP - neutralBackP);
@@ -1544,7 +1549,6 @@ function updateSim() {
   document.getElementById('lbl_pow2').textContent = `${pow2.toFixed(0)} % (${mm2 >= 0 ? '+' : ''}${fmtNum(mm2, 1)} mm)`;
   document.getElementById('lbl_nfc2').textContent = fmtNum(nfc2, 1) + ' bar';
 
-  // Kaksi laskentakierrosta todellisen cross-sensing-paineen vakauttamiseksi
   const pInit = (demand1 + demand2) / 2.0;
   const pre1 = computeSinglePump(pInit, demand1, lever, pow1, epprMa, pilotBar, nfc1, false);
   const pre2 = computeSinglePump(pInit, demand2, lever, pow2, epprMa, pilotBar, nfc2, forceP2NfcStuck);
@@ -1600,7 +1604,6 @@ function drawPQCurve(actP1, actP2, r1, r2, lever, pow1, pow2, epprMa, pilotBar, 
     ctx.fillText(q + ' l/m', padL - 6, y + 4);
   }
 
-  // Tehdasreferenssi
   ctx.save();
   ctx.setLineDash([5, 4]);
   ctx.strokeStyle = '#475569';
@@ -1615,7 +1618,6 @@ function drawPQCurve(actP1, actP2, r1, r2, lever, pow1, pow2, epprMa, pilotBar, 
   ctx.stroke();
   ctx.restore();
 
-  // P1 käyrä (Sininen)
   ctx.strokeStyle = '#38bdf8';
   ctx.lineWidth = 2.8;
   ctx.beginPath();
@@ -1627,7 +1629,6 @@ function drawPQCurve(actP1, actP2, r1, r2, lever, pow1, pow2, epprMa, pilotBar, 
   }
   ctx.stroke();
 
-  // P2 käyrä (Oranssi)
   ctx.strokeStyle = '#fb923c';
   ctx.lineWidth = 2.4;
   ctx.beginPath();
@@ -1639,7 +1640,6 @@ function drawPQCurve(actP1, actP2, r1, r2, lever, pow1, pow2, epprMa, pilotBar, 
   }
   ctx.stroke();
 
-  // P1 & P2 toimintapisteet
   const dotX1 = padL + (actP1 / 350) * plotW;
   const dotY1 = padT + plotH - (r1.q / maxQScale) * plotH;
   const dotX2 = padL + (actP2 / 350) * plotW;
