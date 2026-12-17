@@ -1,4 +1,10 @@
 <!DOCTYPE html>
+<!--
+  © 2026 Teemu Pisto. Kaikki oikeudet pidätetään.
+  Alkuperäinen julkaisu: https://teemupisto-star.github.io/
+  Sallittu opetuskäyttöön alkuperäisestä osoitteesta.
+  Luvaton kopiointi ja uudelleenjulkaisu kielletty.
+-->
 <html lang="fi">
 <head>
 <meta charset="UTF-8">
@@ -265,6 +271,19 @@
   .pill-err { background: rgba(239,68,68,0.2); color: #f87171; }
   .pill-wait { background: rgba(148,163,184,0.2); color: #cbd5e1; }
 
+  .site-footer {
+    text-align: center;
+    padding: 16px 20px 24px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    margin-top: 24px;
+  }
+  .site-footer a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
   @media print {
     body { background: #ffffff !important; color: #000000 !important; }
     header, nav.tabs, .no-print { display: none !important; }
@@ -276,6 +295,13 @@
     th, td { border: 1px solid #000 !important; color: #000 !important; }
     input.tbl-in, select.tbl-in { background: #fff !important; color: #000 !important; border: 1px solid #666 !important; }
     .pokayoke-box { background: #f8fafc !important; border: 1px solid #000 !important; color: #000 !important; }
+    .site-footer {
+      display: block !important;
+      color: #000000 !important;
+      border-top: 1px solid #000000 !important;
+      font-size: 0.75rem !important;
+    }
+    .site-footer a { color: #000000 !important; }
   }
 </style>
 </head>
@@ -287,7 +313,7 @@
     <p data-i18n="app_subtitle">Perussäädöt: Vakioteho (Ruuvi 4a/4b) • NFC (Ruuvi 3) • Esiohjaus (a3) &amp; EPPR (Psv / a4)</p>
   </div>
   <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-    <a href="https://teemupisto-star.github.io/kaksoispumppu-pokayoke_v2/" target="_blank" rel="noopener" class="badge-v2" data-i18n="link_v2">Taso 2 (Jatkoviat) →</a>
+    <a href="https://teemupisto-star.github.io/kaksoispumppu-pokayoke-v2/" target="_blank" rel="noopener" class="badge-v2" data-i18n="link_v2">Taso 2 (Jatkoviat) →</a>
     <span class="badge" id="globalPokayokeStatus">Pokayoke: Esitarkastus kesken</span>
     <div class="lang-switch" role="group" aria-label="Language switch">
       <button id="btn_lang_fi" class="active" onclick="setLang('fi')">FI</button>
@@ -944,6 +970,12 @@
     </div>
   </section>
 </main>
+
+<footer class="site-footer">
+  © 2026 Teemu Pisto – Alkuperäinen julkaisu:
+  <a href="https://teemupisto-star.github.io/" target="_blank" rel="noopener">teemupisto-star.github.io</a>
+  | Sallittu opetuskäyttöön alkuperäisestä osoitteesta.
+</footer>
 
 <script>
 let currentLang = 'fi';
