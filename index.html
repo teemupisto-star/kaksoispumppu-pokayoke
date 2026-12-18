@@ -248,6 +248,9 @@
     border: 1px solid #475569;
     border-radius: 8px;
   }
+  #svg_spool_front, #svg_spool_rear {
+    transition: transform 0.2s ease-out;
+  }
 
   table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.88rem; }
   th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
@@ -1950,17 +1953,27 @@ function updateSchematicLive(actP1, actP2, epprMa, r1, r2, pilotBar) {
     document.getElementById('svg_txt_q1').textContent = 'P1: ' + q1 + ' l/m';
     document.getElementById('svg_txt_q2').textContent = 'P2: ' + q2 + ' l/m';
 
-    const normQ1 = (r1.q - 40) / (216 - 40);
-    const normQ2 = (r2.q - 40) / (216 - 40);
-    document.getElementById('svg_spool_front').setAttribute('transform', `translate(${255 + (normQ1 - 0.5) * 14}, 332)`);
-    document.getElementById('svg_spool_rear').setAttribute('transform', `translate(${691 - (normQ2 - 0.5) * 14}, 332)`);
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const normQ1 = clamp01((r1.q - 40) / (216 - 40));
+    const normQ2 = clamp01((r2.q - 40) / (216 - 40));
 
-    const ang1 = (normQ1 - 0.5) * 14;
-    const ang2 = (normQ2 - 0.5) * 14;
-    document.getElementById('svg_swash_p1').setAttribute('y1', (408 - ang1).toFixed(1));
-    document.getElementById('svg_swash_p1').setAttribute('y2', (516 + ang1).toFixed(1));
-    document.getElementById('svg_swash_p2').setAttribute('y1', (408 - ang2).toFixed(1));
-    document.getElementById('svg_swash_p2').setAttribute('y2', (516 + ang2).toFixed(1));
+    // Säätökarat (±7 px siirtymä)
+    document.getElementById('svg_spool_front').setAttribute('transform', `translate(${(255 + (normQ1 - 0.5) * 14).toFixed(1)}, 332)`);
+    document.getElementById('svg_spool_rear').setAttribute('transform', `translate(${(691 - (normQ2 - 0.5) * 14).toFixed(1)}, 332)`);
+
+    // Vinolevyt lukittuna nivelpisteisiin (357, 408) ja (703, 408)
+    const L = 181;
+    const degToRad = Math.PI / 180;
+    const angle1 = (24 + normQ1 * 18) * degToRad;
+    const angle2 = (24 + normQ2 * 18) * degToRad;
+
+    const swashP1 = document.getElementById('svg_swash_p1');
+    swashP1.setAttribute('x2', (357 + Math.cos(angle1) * L).toFixed(1));
+    swashP1.setAttribute('y2', (408 + Math.sin(angle1) * L).toFixed(1));
+
+    const swashP2 = document.getElementById('svg_swash_p2');
+    swashP2.setAttribute('x2', (703 - Math.cos(angle2) * L).toFixed(1));
+    swashP2.setAttribute('y2', (408 + Math.sin(angle2) * L).toFixed(1));
   }
 }
 
